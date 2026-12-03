@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v126';
+const APP_VERSION = 'v127';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -2073,12 +2073,13 @@ function openEditProject() {
   if (h3) h3.innerHTML = '<i class="ti ti-edit" aria-hidden="true"></i> 案件を編集 <span id="ep-title" style="color:var(--text2);font-size:13px;margin-left:8px"></span>';
   const projectItems = outItems.filter(o => (o.project||'（案件名未入力）') === pdProject && (!pdDateKey || dateKeyOf(o.dateOut||o.date) === pdDateKey));
   const resItems = (reservations||[]).filter(r => r.project === pdProject && (!pdDateKey || dateKeyOf(r.dateOut) === pdDateKey));
+  // itemName/category/maker は必ず文字列化（型番を数値入力した現場＝例「11940」でも .trim() で落ちないように）
   const rows = projectItems.length ? projectItems.map(o => ({
     kind: o.note === '[レンタル]' ? 'rental' : (o.note === '(在庫管理外)' ? 'free' : 'own'),
-    category: o.category||'', maker: o.maker||'', itemName: o.model||'', qty: o.qty||0, note: o.note||''
+    category: String(o.category||''), maker: String(o.maker||''), itemName: String(o.model||''), qty: o.qty||0, note: String(o.note||'')
   })) : resItems.map(r => ({
     kind: r.note === '[レンタル]' ? 'rental' : (r.note === '(在庫管理外)' ? 'free' : 'own'),
-    category: r.category||'', maker: r.maker||'', itemName: r.itemName||'', qty: r.qty||0, note: r.note||''
+    category: String(r.category||''), maker: String(r.maker||''), itemName: String(r.itemName||''), qty: r.qty||0, note: String(r.note||'')
   }));
   // 人員のみプレースホルダは編集画面から除外
   epItemsState = rows.filter(r => !(r.category === '人員のみ' && r.itemName === '人員のみ'));
