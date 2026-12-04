@@ -41,9 +41,8 @@
       <span id="app-version-hd" style="font-size:10px;color:var(--text2);opacity:.55;margin-left:6px;white-space:nowrap"></span>
     </div>
     <div class="topbar-right">
-      <button class="btn" onclick="reloadData()" id="reload-btn"><i class="ti ti-refresh" aria-hidden="true"></i> 更新</button>
+      <span id="template-updated" style="font-size:10px;color:var(--text2);margin:0 2px 0 0;white-space:nowrap" title="荷だし表テンプレの最終更新日"></span>
       <button class="btn" onclick="downloadTemplate()" id="template-dl-btn"><i class="ti ti-file-download" aria-hidden="true"></i> 荷だし表DL</button>
-      <span id="template-updated" style="font-size:10px;color:var(--text2);margin:0 6px 0 2px;white-space:nowrap" title="荷だし表テンプレの最終更新日"></span>
       <input type="file" id="template-file-input" accept=".xlsx,.xls" style="display:none" onchange="templateUploadFile(this)">
       <button class="btn" onclick="triggerTemplateUpload()" id="template-btn"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> 荷だし表更新</button>
       <input type="file" id="ingest-file-input" accept=".xlsx,.xls" style="display:none" onchange="ingestUploadFile(this)">
@@ -52,6 +51,8 @@
       <div style="position:relative;display:inline-block">
         <button class="btn" onclick="toggleMoreMenu(event)" id="more-btn" aria-label="その他メニュー"><i class="ti ti-dots" aria-hidden="true"></i></button>
         <div id="more-menu" style="display:none;position:absolute;right:0;top:calc(100% + 6px);background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:6px;min-width:190px;z-index:200;box-shadow:var(--shadow-lg)">
+          <button class="btn" id="reload-btn" style="width:100%;justify-content:flex-start;font-size:14px;gap:8px" onclick="closeMoreMenu();reloadData()"><i class="ti ti-refresh" aria-hidden="true" style="font-size:16px"></i> 更新</button>
+          <div style="height:1px;background:var(--border);margin:6px 2px"></div>
           <button class="btn" style="width:100%;justify-content:flex-start;font-size:14px;gap:8px" onclick="closeMoreMenu();resyncStock()"><i class="ti ti-calculator" aria-hidden="true" style="font-size:16px"></i> 在庫再計算</button>
           <div style="height:1px;background:var(--border);margin:6px 2px"></div>
           <button class="btn" style="width:100%;justify-content:flex-start;font-size:14px;gap:8px" onclick="closeMoreMenu();location.href='https://kizai-kanri-tokyo.vercel.app'"><i class="ti ti-external-link" aria-hidden="true" style="font-size:16px"></i> 東京の機材管理を開く</button>
