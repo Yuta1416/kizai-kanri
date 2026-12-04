@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v127';
+const APP_VERSION = 'v128';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -1977,6 +1977,18 @@ document.addEventListener('click', (e) => {
   const b = document.getElementById('more-btn');
   if (m && m.style.display === 'block' && !m.contains(e.target) && b && !b.contains(e.target)) m.style.display = 'none';
 });
+// 荷だし表テンプレの最終更新日を取得して、DLボタン横に表示
+function fetchTemplateUpdated() {
+  const el = document.getElementById('template-updated');
+  if (!el) return;
+  gasJsonp({ action: 'template_meta' }, function(json) {
+    if (json && json.status === 'ok' && json.updated) {
+      el.textContent = '更新 ' + json.updated;
+      el.title = '荷だし表テンプレの最終更新日: ' + json.updated;
+    }
+  });
+}
+
 // 現在の荷だし表テンプレをアプリからダウンロード
 function downloadTemplate() {
   const btn = document.getElementById('template-dl-btn');
@@ -2032,6 +2044,12 @@ function templateUploadFile(input) {
       body: body
     }).catch(err => console.warn('[update_template]送信警告:', err));
     restore();
+    // 最終更新日の表示を当日に即更新（送信は no-cors で結果を待てないため楽観更新）＋少し後に再取得
+    try {
+      const _tu = document.getElementById('template-updated');
+      if (_tu) { const _n = new Date(); const _s = _n.getFullYear() + '/' + (_n.getMonth()+1) + '/' + _n.getDate(); _tu.textContent = '更新 ' + _s; _tu.title = '荷だし表テンプレの最終更新日: ' + _s; }
+    } catch(_e){}
+    setTimeout(fetchTemplateUpdated, 4000);
     alert('荷だし表を更新しました。数秒後にSlack/LINEへ更新通知が届きます。');
   };
   reader.onerror = () => { alert('ファイルの読み込みに失敗しました'); restore(); };
@@ -3807,6 +3825,7 @@ function reloadData() {
     showLoading(true);          // 初回（キャッシュ無し）は従来どおりローディング表示
   }
   fetchFromSpreadsheet();       // いずれにせよ裏で最新を取得
+  fetchTemplateUpdated();        // 荷だし表テンプレの最終更新日を表示
 })();
 // 5分ごとに自動更新（バックグラウンド＝履歴タブは触らない）
 setInterval(function(){ fetchFromSpreadsheet(0, true); }, 300000);
