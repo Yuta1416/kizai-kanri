@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v129';
+const APP_VERSION = 'v130';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -3460,9 +3460,12 @@ function renderTopPage() {
     const isToday = d === now.getDate() && month === now.getMonth() && year === now.getFullYear();
     const _dk = year + String(month+1).padStart(2,'0') + String(d).padStart(2,'0');
     const t = _dayT(d);
-    const mx = maxLaneAt(d); // この日に使われている最大レーン（全現場を表示）
+    const mx = maxLaneAt(d); // この日に使われている最大レーン
+    const CAL_MAX_ROWS = 4;  // マスに表示するイベント行の上限（超過分は「+N件」で畳む＝マスの高さを一定に保つ）
+    const _ovf = (mx + 1) > CAL_MAX_ROWS;              // 行数が上限を超えるか
+    const _lastLane = _ovf ? (CAL_MAX_ROWS - 2) : mx;  // 超過時は最後の1行を「+N件」に充てる
     let eventRows = '';
-    for (let lane = 0; lane <= mx; lane++) {
+    for (let lane = 0; lane <= _lastLane; lane++) {
       const bar = barAt(d, lane);
       if (!bar) { eventRows += '<div class="cal-event cal-lane-empty"></div>'; continue; } // 空き段はスペーサーで段位置を合わせる
       const s = bar.start.getTime(), e = bar.end.getTime();
@@ -3476,6 +3479,14 @@ function renderTopPage() {
       const vc = vehicleClass(bar.vehicle);
       const vs = vehicleChipStyle(bar.vehicle);
       eventRows += '<div class="cal-event ' + vc + ' ' + spanClass + contCls + '" data-project="' + bar.proj.replace(/"/g,'&quot;') + '" data-datekey="' + _dk + '" onclick="showProjectDetail(this.dataset.project,this.dataset.datekey,event)" style="cursor:pointer;' + vs + '" title="' + bar.proj.replace(/"/g,'&quot;') + '">' + label + '</div>';
+    }
+    if (_ovf) {  // 上限を超えた分は「+N件」に畳む（タップでその日の予定一覧モーダル）
+      let _extra = 0;
+      for (let lane = _lastLane + 1; lane <= mx; lane++) { if (barAt(d, lane)) _extra++; }
+      eventRows += `<div class="cal-more" onclick="openCalDayModal('${_dk}',event)">+${_extra}件</div>`;
+    } else {
+      // 予定が少ない日も同じ高さに揃える：空き段で CAL_MAX_ROWS 行までパディング（全マスの高さを統一）
+      for (let _r = mx + 1; _r < CAL_MAX_ROWS; _r++) eventRows += '<div class="cal-event cal-lane-empty"></div>';
     }
     const isHol = isJpHoliday(year, month+1, d);
     const dowCls = (isHol || dowIdx === 0) ? ' sun' : (dowIdx === 6 ? ' sat' : '');
