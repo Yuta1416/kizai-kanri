@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v140';
+const APP_VERSION = 'v141';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -2064,10 +2064,10 @@ function showProjectDetail(project, dateKey, ev) {
 
 function openModal(id)  { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-// スマホ下部ナビの「もっと」ボトムシート
-function openMoreMenu()  { openModal('modal-more'); }
-function closeMoreMenu() { closeModal('modal-more'); }
-function moreGo(tab)     { closeMoreMenu(); switchTab(tab); }
+// スマホ下部ナビの「もっと」ボトムシート（※ヘッダー「⋯」メニューの closeMoreMenu と名前が衝突しないよう Nav 系の名前にする）
+function openMoreNav()  { openModal('modal-more'); }
+function closeMoreNav() { closeModal('modal-more'); }
+function moreNavGo(tab) { closeMoreNav(); switchTab(tab); }
 
 // ==================== 案件編集モーダル ====================
 let epItemsState = [];

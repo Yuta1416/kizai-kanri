@@ -445,18 +445,18 @@
   <button class="bnav-item" data-tab="inventory" onclick="switchTab('inventory',this)"><i class="ti ti-box" aria-hidden="true"></i><span>在庫</span></button>
   <button class="bnav-item" data-tab="out" onclick="switchTab('out',this)"><i class="ti ti-arrow-up-right" aria-hidden="true"></i><span>持出中</span></button>
   <button class="bnav-item" data-tab="reserve" onclick="switchTab('reserve',this)"><i class="ti ti-calendar-time" aria-hidden="true"></i><span>予約</span></button>
-  <button class="bnav-item" id="bnav-more" onclick="openMoreMenu()"><i class="ti ti-dots" aria-hidden="true"></i><span>もっと</span></button>
+  <button class="bnav-item" id="bnav-more" onclick="openMoreNav()"><i class="ti ti-dots" aria-hidden="true"></i><span>もっと</span></button>
 </nav>
 
 <!-- 「もっと」ボトムシート：下部ナビに入り切らないタブ（修理他・貸し借り・履歴・AI）をまとめる -->
-<div class="modal-backdrop more-sheet" id="modal-more" onclick="if(event.target===this)closeMoreMenu()">
+<div class="modal-backdrop more-sheet" id="modal-more" onclick="if(event.target===this)closeMoreNav()">
   <div class="more-sheet-panel">
-    <div class="more-sheet-handle" onclick="closeMoreMenu()"></div>
+    <div class="more-sheet-handle" onclick="closeMoreNav()"></div>
     <div class="more-grid">
-      <button class="more-tile" onclick="moreGo('special')"><i class="ti ti-tool" aria-hidden="true"></i><span>修理・レンタル・不在</span></button>
-      <button class="more-tile" onclick="moreGo('loan')"><i class="ti ti-arrows-exchange" aria-hidden="true"></i><span>拠点間貸し借り</span></button>
-      <button class="more-tile" onclick="moreGo('history')"><i class="ti ti-history" aria-hidden="true"></i><span>履歴</span></button>
-      <button class="more-tile" onclick="moreGo('chat')"><i class="ti ti-message-chatbot" aria-hidden="true"></i><span>AIに聞く</span></button>
+      <button class="more-tile" onclick="moreNavGo('special')"><i class="ti ti-tool" aria-hidden="true"></i><span>修理・レンタル・不在</span></button>
+      <button class="more-tile" onclick="moreNavGo('loan')"><i class="ti ti-arrows-exchange" aria-hidden="true"></i><span>拠点間貸し借り</span></button>
+      <button class="more-tile" onclick="moreNavGo('history')"><i class="ti ti-history" aria-hidden="true"></i><span>履歴</span></button>
+      <button class="more-tile" onclick="moreNavGo('chat')"><i class="ti ti-message-chatbot" aria-hidden="true"></i><span>AIに聞く</span></button>
     </div>
   </div>
 </div>
