@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v132';
+const APP_VERSION = 'v133';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -1869,7 +1869,7 @@ function showProjectDetail(project, dateKey, ev) {
   // 予約中の機材（itemName→model, dateReturn→returnDate に正規化）
   const resItems = (reservations || []).filter(r => matchKey(r.project) && inSpan(r.dateOut, r.dateReturn)).map(r => ({
     model: r.itemName, qty: r.qty, category: r.category, note: r.note,
-    dateOut: r.dateOut, returnDate: r.dateReturn, staff: r.staff, vehicle: r.vehicle, date: r.dateOut
+    dateOut: r.dateOut, returnDate: r.dateReturn, staff: r.staff, vehicle: r.vehicle, venue: r.venue, date: r.dateOut
   }));
   const histItems = history.filter(h => matchKey(h.project)); // 履歴は搬入日が無いので案件名のみ
   const items = projectItems.length > 0 ? projectItems : (resItems.length > 0 ? resItems : histItems);
@@ -1907,6 +1907,15 @@ function showProjectDetail(project, dateKey, ev) {
     (freeItems.length ? '<div class="pd-cat-head pd-cat-free">備考（フリー機材）</div>' + freeItems.map(makeItemRow).join('') : '');
 
   document.getElementById('pd-project').textContent = project + _md;
+  // 現場名（タイトル＝案件名とは別。あって、かつタイトルと異なる時だけ表示）
+  const _venue = items[0].venue || '';
+  const pdVenueEl = document.getElementById('pd-venue');
+  if (pdVenueEl) {
+    const _showVenue = _venue && _venue !== project;
+    pdVenueEl.textContent = _venue;
+    const _row = pdVenueEl.closest('.pd-venue-row');
+    if (_row) _row.style.display = _showVenue ? '' : 'none';
+  }
   document.getElementById('pd-staff').textContent   = staff;
   document.getElementById('pd-dateout').textContent = dateOut;
   document.getElementById('pd-dateret').textContent = dateRet;
