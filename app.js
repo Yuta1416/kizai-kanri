@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v141';
+const APP_VERSION = 'v142';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -2064,7 +2064,7 @@ function showProjectDetail(project, dateKey, ev) {
 
 function openModal(id)  { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-// スマホ下部ナビの「もっと」ボトムシート（※ヘッダー「⋯」メニューの closeMoreMenu と名前が衝突しないよう Nav 系の名前にする）
+// スマホ下部ナビの「もっと」ボトムシート（ヘッダー「⋯」= openActionSheet とは別物）
 function openMoreNav()  { openModal('modal-more'); }
 function closeMoreNav() { closeModal('modal-more'); }
 function moreNavGo(tab) { closeMoreNav(); switchTab(tab); }
@@ -2106,23 +2106,9 @@ function ingestUploadFile(input) {
   reader.onerror = () => { alert('ファイルの読み込みに失敗しました'); if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ti ti-file-upload"></i> エクセル投入'; } };
   reader.readAsDataURL(file);
 }
-// ヘッダー「…」その他メニュー
-function toggleMoreMenu(e) {
-  if (e) e.stopPropagation();
-  const m = document.getElementById('more-menu');
-  if (!m) return;
-  m.style.display = (m.style.display === 'none' || !m.style.display) ? 'block' : 'none';
-}
-function closeMoreMenu() {
-  const m = document.getElementById('more-menu');
-  if (m) m.style.display = 'none';
-}
-// メニュー外クリックで閉じる
-document.addEventListener('click', (e) => {
-  const m = document.getElementById('more-menu');
-  const b = document.getElementById('more-btn');
-  if (m && m.style.display === 'block' && !m.contains(e.target) && b && !b.contains(e.target)) m.style.display = 'none';
-});
+// ヘッダー「…」その他メニュー：もっとシートと同じボトムシート動作
+function openActionSheet()  { openModal('modal-actions'); }
+function closeActionSheet() { closeModal('modal-actions'); }
 // 荷だし表テンプレの最終更新日を取得して、DLボタン横に表示
 function fetchTemplateUpdated() {
   const el = document.getElementById('template-updated');

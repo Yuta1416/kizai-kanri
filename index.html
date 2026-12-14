@@ -48,16 +48,8 @@
       <input type="file" id="ingest-file-input" accept=".xlsx,.xls" style="display:none" onchange="ingestUploadFile(this)">
       <input type="file" id="reingest-file-input" accept=".xlsx,.xls" style="display:none" onchange="reingestUploadFile(this)">
       <button class="btn btn-primary" onclick="triggerIngestUpload()" id="ingest-btn"><i class="ti ti-file-upload" aria-hidden="true"></i> エクセル投入</button>
-      <div style="position:relative;display:inline-block">
-        <button class="btn" onclick="toggleMoreMenu(event)" id="more-btn" aria-label="その他メニュー"><i class="ti ti-dots" aria-hidden="true"></i></button>
-        <div id="more-menu" style="display:none;position:absolute;right:0;top:calc(100% + 6px);background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:6px;min-width:190px;z-index:200;box-shadow:var(--shadow-lg)">
-          <button class="btn" id="reload-btn" style="width:100%;justify-content:flex-start;font-size:14px;gap:8px" onclick="closeMoreMenu();reloadData()"><i class="ti ti-refresh" aria-hidden="true" style="font-size:16px"></i> 更新</button>
-          <div style="height:1px;background:var(--border);margin:6px 2px"></div>
-          <button class="btn" style="width:100%;justify-content:flex-start;font-size:14px;gap:8px" onclick="closeMoreMenu();resyncStock()"><i class="ti ti-calculator" aria-hidden="true" style="font-size:16px"></i> 在庫再計算</button>
-          <div style="height:1px;background:var(--border);margin:6px 2px"></div>
-          <button class="btn" style="width:100%;justify-content:flex-start;font-size:14px;gap:8px" onclick="closeMoreMenu();location.href='https://kizai-kanri-tokyo.vercel.app'"><i class="ti ti-external-link" aria-hidden="true" style="font-size:16px"></i> 東京の機材管理を開く</button>
-        </div>
-      </div>
+      <button class="btn" onclick="reloadData()" id="reload-btn" aria-label="データ更新"><i class="ti ti-refresh" aria-hidden="true"></i> 更新</button>
+      <button class="btn" onclick="openActionSheet()" id="more-btn" aria-label="その他メニュー"><i class="ti ti-dots" aria-hidden="true"></i></button>
     </div>
   </header>
 
@@ -457,6 +449,17 @@
       <button class="more-tile" onclick="moreNavGo('loan')"><i class="ti ti-arrows-exchange" aria-hidden="true"></i><span>拠点間貸し借り</span></button>
       <button class="more-tile" onclick="moreNavGo('history')"><i class="ti ti-history" aria-hidden="true"></i><span>履歴</span></button>
       <button class="more-tile" onclick="moreNavGo('chat')"><i class="ti ti-message-chatbot" aria-hidden="true"></i><span>AIに聞く</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ヘッダー「⋯」その他メニュー：もっとシートと同じボトムシート動作 -->
+<div class="modal-backdrop more-sheet" id="modal-actions" onclick="if(event.target===this)closeActionSheet()">
+  <div class="more-sheet-panel">
+    <div class="more-sheet-handle" onclick="closeActionSheet()"></div>
+    <div class="more-grid">
+      <button class="more-tile" onclick="closeActionSheet();resyncStock()"><i class="ti ti-calculator" aria-hidden="true"></i><span>在庫再計算</span></button>
+      <button class="more-tile" onclick="closeActionSheet();location.href='https://kizai-kanri-tokyo.vercel.app'"><i class="ti ti-external-link" aria-hidden="true"></i><span>東京の機材管理を開く</span></button>
     </div>
   </div>
 </div>
