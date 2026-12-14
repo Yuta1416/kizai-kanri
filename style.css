@@ -625,14 +625,14 @@ tr:hover td { background: var(--bg3); }
 
 /* カレンダー：セル高さは固定。多イベント日は「+N件」で畳んで一覧モーダルへ */
 .cal-grid {
-  display: grid; grid-template-columns: repeat(7, 1fr);
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
   column-gap: 3px; row-gap: 3px; padding: 8px;
 }
 .cal-head { text-align: center; font-size: 12px; font-weight: 700; color: var(--text2); padding: 8px 0; letter-spacing: 0.05em; }
 .cal-cell {
   min-height: 58px; padding: 5px; border-radius: 9px; font-size: 11px;
   position: relative; transition: background 0.12s, box-shadow 0.12s;
-  overflow: visible; box-sizing: border-box;
+  overflow: visible; box-sizing: border-box; min-width: 0;
   display: flex; flex-direction: column;
 }
 .cal-cell.empty { background: none; }
@@ -647,9 +647,11 @@ tr:hover td { background: var(--bg3); }
 .cal-cell.today {
   background: var(--primary-bg);
 }
-/* 今日：日付のサイズは他の日と同じまま、色＋太字だけで強調（丸で拡大しない＝サイズを変えない） */
 .cal-cell.today .cal-day-num {
-  color: var(--primary); font-weight: 700;
+  background: var(--primary); color: #fff;
+  border-radius: 50%; width: 22px; height: 22px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; text-align: center;
 }
 /* 週末カラム */
 .cal-cell.sun .cal-day-num:not(.cal-cell.today *) { color: #dc2626; }
