@@ -906,3 +906,31 @@ tr:hover td { background: var(--bg3); }
 .item-flag-badge { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 700; white-space: nowrap; vertical-align: middle; }
 .item-flag-badge.is-new { color: #fff; background: var(--ok-text, #16a34a); }
 .item-flag-badge.is-qty { color: #fff; background: var(--warn-text, #d97706); }
+
+/* ===== 「もっと」ボトムシート（スマホ下部ナビの5つ目） ===== */
+.more-sheet { align-items: flex-end; padding: 0; }
+.more-sheet-panel {
+  width: 100%;
+  background: var(--bg2);
+  border-radius: 18px 18px 0 0;
+  box-shadow: var(--shadow-lg);
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom) + 72px);
+  animation: moreSheetUp 0.18s ease-out;
+}
+@keyframes moreSheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.more-sheet-handle {
+  width: 40px; height: 4px; border-radius: 999px;
+  background: var(--border2, var(--border)); margin: 6px auto 14px; cursor: pointer;
+}
+.more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.more-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 18px 8px; border-radius: 14px;
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text); font-family: var(--font); font-size: 13px; font-weight: 600;
+  cursor: pointer; text-align: center; min-height: 92px;
+  transition: background 0.12s, border-color 0.12s;
+}
+.more-tile:active { background: var(--card); }
+.more-tile i { font-size: 26px; color: var(--primary); }
+.more-tile span { line-height: 1.3; }
