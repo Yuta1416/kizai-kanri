@@ -30,8 +30,9 @@
   --mono: 'DM Mono', monospace;
 }
 
+/* ダーク配色（共通定義）。OS設定がダークで手動選択が無い時、または手動で「ダーク」を選んだ時に適用 */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --bg:  #0b1220;
     --bg2: #111a2e;
     --bg3: #1a2540;
@@ -56,6 +57,32 @@
     --gray-bg:   rgba(148,163,184,0.18);--gray-text:   #cbd5e1;
   }
 }
+/* 手動で「ダーク」を選んだ時は、OS設定に関わらず強制適用 */
+:root[data-theme="dark"] {
+  --bg:  #0b1220;
+  --bg2: #111a2e;
+  --bg3: #1a2540;
+  --bg4: #233052;
+  --text:  #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --border:  rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.16);
+  --primary:   #60a5fa;
+  --primary-2: #3b82f6;
+  --primary-bg:rgba(96,165,250,0.12);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow:    0 2px 8px rgba(0,0,0,0.35);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.5);
+  --success-bg:rgba(34,197,94,0.18);  --success-text:#86efac;
+  --warn-bg:   rgba(245,158,11,0.18); --warn-text:   #fcd34d;
+  --danger-bg: rgba(239,68,68,0.18);  --danger-text: #fca5a5;
+  --info-bg:   rgba(59,130,246,0.18); --info-text:   #93c5fd;
+  --purple-bg: rgba(139,92,246,0.20); --purple-text: #c4b5fd;
+  --teal-bg:   rgba(20,184,166,0.18); --teal-text:   #5eead4;
+  --gray-bg:   rgba(148,163,184,0.18);--gray-text:   #cbd5e1;
+}
+/* 手動で「ライト」を選んだ時は :root 既定のライト配色がそのまま適用される */
 
 html, body { background: var(--bg); }
 body {
@@ -934,3 +961,52 @@ tr:hover td { background: var(--bg3); }
 .more-tile:active { background: var(--card); }
 .more-tile i { font-size: 26px; color: var(--primary); }
 .more-tile span { line-height: 1.3; }
+
+/* ===== ① 在庫タブでは統計カード・凡例を畳んで一覧をすぐ見せる ===== */
+body.tab-inventory #stats,
+body.tab-inventory .legend { display: none; }
+
+/* ===== ② 在庫の検索/フィルタ行を上部固定（スクロールしても常に操作可能） ===== */
+#view-inventory .controls {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--bg);
+  padding: 10px 0 10px; margin-bottom: 8px;
+  box-shadow: 0 6px 10px -8px rgba(0,0,0,0.25);
+}
+
+/* ===== ④ カテゴリ見出し（SP/MIC等）をスクロール中も固定 ===== */
+#view-inventory .card-section-label {
+  position: sticky; top: var(--inv-top, 56px); z-index: 20;
+  background: var(--bg); padding: 6px 0 6px 2px; margin: 4px 0 8px;
+}
+
+/* ===== ④ 先頭へ戻るフローティングボタン ===== */
+#scroll-top-btn {
+  position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px);
+  width: 46px; height: 46px; border-radius: 50%;
+  background: var(--primary); color: #fff; border: none;
+  box-shadow: var(--shadow-lg); z-index: 45; cursor: pointer;
+  display: none; align-items: center; justify-content: center; font-size: 22px;
+  transition: opacity .15s;
+}
+#scroll-top-btn.show { display: flex; }
+@media (min-width: 861px) {
+  #scroll-top-btn { bottom: 24px; }
+}
+
+/* ===== ③ 引っ張って更新（pull-to-refresh）の表示 ===== */
+#ptr-indicator {
+  position: fixed; top: 6px; left: 50%; transform: translateX(-50%) scale(0.6);
+  z-index: 60; width: 38px; height: 38px; border-radius: 50%;
+  background: var(--bg2); box-shadow: var(--shadow-lg);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--primary); font-size: 19px;
+  opacity: 0; pointer-events: none; transition: opacity .12s, transform .12s;
+}
+#ptr-indicator.visible { opacity: 1; }
+#ptr-indicator.ready { transform: translateX(-50%) scale(1); }
+#ptr-indicator.spinning i { animation: ptrSpin .7s linear infinite; }
+@keyframes ptrSpin { to { transform: rotate(360deg); } }
+
+/* ⋯シートのテーマ切替タイル：現在と逆の色味アイコン */
+.more-tile.theme-tile i { color: var(--warn-text); }

@@ -458,11 +458,16 @@
     <div class="more-sheet-handle" onclick="closeActionSheet()"></div>
     <div class="more-grid">
       <button class="more-tile" id="reload-btn" onclick="closeActionSheet();reloadData()"><i class="ti ti-refresh" aria-hidden="true"></i><span>更新</span></button>
+      <button class="more-tile theme-tile" id="theme-tile" onclick="toggleTheme()"><i class="ti ti-moon" aria-hidden="true"></i><span id="theme-tile-label">テーマ</span></button>
       <button class="more-tile" onclick="closeActionSheet();resyncStock()"><i class="ti ti-calculator" aria-hidden="true"></i><span>在庫再計算</span></button>
       <button class="more-tile" onclick="closeActionSheet();location.href='https://kizai-kanri-tokyo.vercel.app'"><i class="ti ti-external-link" aria-hidden="true"></i><span>東京の機材管理を開く</span></button>
     </div>
   </div>
 </div>
+
+<!-- ③ 引っ張って更新のインジケータ／④ 先頭へ戻るボタン -->
+<div id="ptr-indicator"><i class="ti ti-arrow-down" aria-hidden="true"></i></div>
+<button id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="先頭へ戻る"><i class="ti ti-arrow-up" aria-hidden="true"></i></button>
 
 <div class="modal-backdrop" id="modal-error">
   <div class="modal">

@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v143';
+const APP_VERSION = 'v144';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -1163,6 +1163,9 @@ function switchTab(tab, el) {
   // スマホ下部ナビの「もっと」は、その中のタブ（修理他/貸し借り/履歴/AI）が開いている時に点灯
   const _moreBtn = document.getElementById('bnav-more');
   if (_moreBtn) _moreBtn.classList.toggle('on', ['special','loan','history','chat'].includes(tab));
+  // ① 在庫タブのときだけ統計/凡例を畳む（body.tab-inventory）＋ ④ 固定見出しの位置を更新
+  document.body.classList.toggle('tab-inventory', tab === 'inventory');
+  if (tab === 'inventory') setTimeout(updateInvStickyTop, 0);
   ['all','inventory','out','special','reserve','loan','history','dashboard','chat'].forEach(t => {
     const v = document.getElementById('view-'+t);
     if (v) v.style.display = t===tab ? 'block' : 'none';
@@ -2109,6 +2112,98 @@ function ingestUploadFile(input) {
 // ヘッダー「…」その他メニュー：もっとシートと同じボトムシート動作
 function openActionSheet()  { openModal('modal-actions'); }
 function closeActionSheet() { closeModal('modal-actions'); }
+
+// ===== ⑤ テーマ切替（OS追従 / 手動ライト / 手動ダーク）=====
+function currentThemePref() { return localStorage.getItem('kizai_theme') || 'auto'; } // auto | light | dark
+function isDarkNow() {
+  const t = currentThemePref();
+  if (t === 'dark') return true;
+  if (t === 'light') return false;
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+function applyTheme(pref) {
+  const root = document.documentElement;
+  if (pref === 'auto') root.removeAttribute('data-theme');
+  else root.setAttribute('data-theme', pref);
+  updateThemeTile();
+}
+function updateThemeTile() {
+  const dark = isDarkNow();
+  const icon = document.querySelector('#theme-tile i');
+  const label = document.getElementById('theme-tile-label');
+  // タップすると「今と逆」に切り替わる案内にする
+  if (icon)  icon.className = 'ti ' + (dark ? 'ti-sun' : 'ti-moon');
+  if (label) label.textContent = dark ? 'ライトにする' : 'ダークにする';
+}
+function toggleTheme() {
+  // 今の見た目と逆を“手動固定”する（auto からでも確実に切り替わる）
+  const target = isDarkNow() ? 'light' : 'dark';
+  localStorage.setItem('kizai_theme', target);
+  applyTheme(target);
+}
+// 起動時に保存済みテーマを即時適用（色のFOUC回避。<html>は既に存在する）
+applyTheme(currentThemePref());
+// OSテーマ変更に追従（auto時のみタイル表示を更新）
+if (window.matchMedia) {
+  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){ if (currentThemePref()==='auto') updateThemeTile(); }); } catch(_){}
+}
+
+// ===== ②/④ 在庫：固定見出しの top 位置を検索バーの高さに合わせる =====
+function updateInvStickyTop() {
+  const c = document.querySelector('#view-inventory .controls');
+  if (c && c.offsetHeight) document.documentElement.style.setProperty('--inv-top', c.offsetHeight + 'px');
+}
+window.addEventListener('resize', function(){ if (currentTab === 'inventory') updateInvStickyTop(); });
+
+// ===== ④ 先頭へ戻るボタン（下にスクロールしたら表示）=====
+window.addEventListener('scroll', function() {
+  const b = document.getElementById('scroll-top-btn');
+  if (b) b.classList.toggle('show', window.scrollY > 500);
+}, { passive: true });
+
+// ===== ③ 引っ張って更新（pull-to-refresh）=====
+function initPullToRefresh(){
+  const ind = document.getElementById('ptr-indicator');
+  if (!ind) return;
+  let startY = 0, pulling = false, dist = 0;
+  const THRESHOLD = 70, MAX = 110;
+  document.addEventListener('touchstart', function(e){
+    // 最上部にいる時だけ・モーダルが開いていない時だけ有効
+    if (window.scrollY > 0) { pulling = false; return; }
+    if (document.querySelector('.modal-backdrop.open')) { pulling = false; return; }
+    startY = e.touches[0].clientY; pulling = true; dist = 0;
+  }, { passive: true });
+  document.addEventListener('touchmove', function(e){
+    if (!pulling) return;
+    dist = e.touches[0].clientY - startY;
+    if (dist <= 0) { ind.classList.remove('visible','ready'); return; }
+    const d = Math.min(dist, MAX);
+    ind.style.top = (6 + d * 0.4) + 'px';
+    ind.classList.add('visible');
+    ind.classList.toggle('ready', dist >= THRESHOLD);
+  }, { passive: true });
+  document.addEventListener('touchend', function(){
+    if (!pulling) return;
+    pulling = false;
+    if (dist >= THRESHOLD) {
+      ind.classList.add('spinning');
+      ind.querySelector('i').className = 'ti ti-refresh';
+      reloadData();
+      setTimeout(function(){
+        ind.classList.remove('visible','ready','spinning');
+        ind.querySelector('i').className = 'ti ti-arrow-down';
+        ind.style.top = '6px';
+      }, 1400);
+    } else {
+      ind.classList.remove('visible','ready');
+      ind.style.top = '6px';
+    }
+  }, { passive: true });
+}
+
+// DOM構築後に、要素依存のUI初期化をまとめて実行（app.jsは要素より前で実行されるため）
+function _initUiEnhancements(){ updateThemeTile(); initPullToRefresh(); if (currentTab === 'inventory') updateInvStickyTop(); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _initUiEnhancements); else _initUiEnhancements();
 // 荷だし表テンプレの最終更新日を取得して、DLボタン横に表示
 function fetchTemplateUpdated() {
   const el = document.getElementById('template-updated');
