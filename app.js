@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v138';
+const APP_VERSION = 'v139';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -182,6 +182,16 @@ let expandedGroups = new Set(); // 展開中グループ(project|dateKey)。自�
 let loadCheckBy = {};         // キー → チェックした人の名前（表示用）
 function loadCheckKey(project, dateKey, itemName) { return (project||'') + '｜' + (dateKey||'') + '｜' + (itemName||''); }
 function buildLoadCheckSet(arr) { const s = new Set(); loadCheckBy = {}; (arr||[]).forEach(c => { const k = loadCheckKey(c.project, c.dateKey, c.itemName); s.add(k); if (c.by) loadCheckBy[k] = c.by; }); return s; }
+// 案件編集での「新規追加/数量変更」ハイライト。キー "案件｜搬入日｜機材名" → {kind:'new'|'qty', detail:'3→5'}。積込チェックONで消える。
+let itemFlags = {};
+function buildItemFlagMap(arr) { const m = {}; (arr||[]).forEach(x => { m[loadCheckKey(x.project, x.dateKey, x.itemName)] = { kind:x.kind||'', detail:x.detail||'' }; }); return m; }
+function itemFlagOf(project, dateKey, itemName) { return itemFlags[loadCheckKey(project, dateKey, itemName)] || null; }
+function itemFlagBadgeHtml(fl) {
+  if (!fl) return '';
+  if (fl.kind === 'new') return `<span class="item-flag-badge is-new"><i class="ti ti-sparkles" aria-hidden="true"></i> 新規</span>`;
+  if (fl.kind === 'qty') return `<span class="item-flag-badge is-qty"><i class="ti ti-arrows-exchange" aria-hidden="true"></i> 数量変更${fl.detail ? ' ' + escHtml(fl.detail) : ''}</span>`;
+  return '';
+}
 // 現場メモ（案件×搬入日ごとに1つ・全員共有）。積み込み時に気づいたことを記入。
 let memos = {};  // "案件｜搬入日キー" -> {memo, by, at}
 let memoModalProject = '', memoModalDateKey = '';
@@ -823,12 +833,13 @@ function renderOut() {
       const _ck = loadCheckKey(project, g.dateKey, nm);
       const checked = loadChecks.has(_ck);
       const by = loadCheckBy[_ck] || '';
+      const fl = checked ? null : itemFlagOf(project, g.dateKey, nm);
       return `
-      <div class="proj-item-row load-check-row${checked ? ' is-checked' : ''}">
+      <div class="proj-item-row load-check-row${checked ? ' is-checked' : ''}${fl ? ' item-changed item-changed-' + fl.kind : ''}">
         <input type="checkbox" class="load-check-box" ${checked ? 'checked' : ''}
           data-proj="${escHtml(project)}" data-dk="${escHtml(g.dateKey)}" data-item="${escHtml(nm)}"
           onchange="toggleLoadCheck(this)">
-        <span class="proj-item-name">${escHtml(nm)}${mkLabel}</span>
+        <span class="proj-item-name">${escHtml(nm)}${mkLabel}${itemFlagBadgeHtml(fl)}</span>
         <span class="load-check-by" style="font-size:10px;color:var(--info-text);margin-left:auto;margin-right:8px;white-space:nowrap">${checked && by ? '✓ '+escHtml(by) : ''}</span>
         <span class="proj-item-qty">${(o.qty|0) > 0 ? '×'+(o.qty|0) : ''}</span>
         <button class="act" style="padding:3px 8px;font-size:11px" onclick="openReturnFromOut(${o.outIdx})">
@@ -2784,6 +2795,7 @@ function applyData(json) {
   }
 
   if (json.loadChecks) loadChecks = buildLoadCheckSet(json.loadChecks);
+  itemFlags = json.itemFlags ? buildItemFlagMap(json.itemFlags) : {};
   if (json.memos) memos = buildMemoMap(json.memos);
   if (json.reservations) {
     reservations = json.reservations;
@@ -3774,12 +3786,13 @@ function renderReservations() {
       const _ck = loadCheckKey(project, g.dateKey, nm);
       const checked = loadChecks.has(_ck);
       const by = loadCheckBy[_ck] || '';
+      const fl = checked ? null : itemFlagOf(project, g.dateKey, nm);
       return `
-      <label class="proj-item-row load-check-row${checked ? ' is-checked' : ''}">
+      <label class="proj-item-row load-check-row${checked ? ' is-checked' : ''}${fl ? ' item-changed item-changed-' + fl.kind : ''}">
         <input type="checkbox" class="load-check-box" ${checked ? 'checked' : ''}
           data-proj="${escHtml(project)}" data-dk="${escHtml(g.dateKey)}" data-item="${escHtml(nm)}"
           onchange="toggleLoadCheck(this)">
-        <span class="proj-item-name">${escHtml(nm)}${mkLabel}</span>
+        <span class="proj-item-name">${escHtml(nm)}${mkLabel}${itemFlagBadgeHtml(fl)}</span>
         <span class="load-check-by" style="font-size:10px;color:var(--info-text);margin-left:auto;margin-right:8px;white-space:nowrap">${checked && by ? '✓ '+escHtml(by) : ''}</span>
         <span class="proj-item-qty">${(r.qty|0) > 0 ? '×'+(r.qty|0) : ''}</span>
       </label>`;
@@ -3844,9 +3857,18 @@ function toggleLoadCheck(cb) {
     if (!by) { cb.checked = false; alert('先に「あなたの名前」を設定してください（上の「変更」から設定できます）'); return; }
   }
   const prevBy = loadCheckBy[key] || '';
+  const prevFlag = itemFlags[key] || null;
   if (checked) { loadChecks.add(key); loadCheckBy[key] = by; } else { loadChecks.delete(key); delete loadCheckBy[key]; }
   if (row) row.classList.toggle('is-checked', checked);
   if (byEl) byEl.textContent = checked ? ('✓ ' + by) : '';
+  // チェックONで「新規/数量変更」ハイライトを即座に消す
+  if (checked && prevFlag) {
+    delete itemFlags[key];
+    if (row) {
+      row.classList.remove('item-changed', 'item-changed-new', 'item-changed-qty');
+      const _b = row.querySelector('.item-flag-badge'); if (_b) _b.remove();
+    }
+  }
   const group = cb.closest('.proj-group');
   updateLoadProgress(group);
   // 保存はリトライ付き（GASのコールドスタートで初回が一時失敗しても数回試す）
@@ -3856,6 +3878,8 @@ function toggleLoadCheck(cb) {
     cb.checked = !checked;
     if (row) row.classList.toggle('is-checked', !checked);
     if (byEl) byEl.textContent = (!checked && prevBy) ? ('✓ ' + prevBy) : '';
+    // 失敗時はハイライトも元に戻す（チェックONで消していた分を復活）
+    if (checked && prevFlag) { itemFlags[key] = prevFlag; try { render(); } catch(_) {} }
     updateLoadProgress(group);
     alert('積込チェックの保存に失敗しました。通信環境を確認して、もう一度お試しください。');
   });

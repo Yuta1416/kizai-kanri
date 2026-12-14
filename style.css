@@ -899,3 +899,10 @@ tr:hover td { background: var(--bg3); }
 .proj-memo-by { margin-top: 4px; font-size: 11px; color: var(--text3); }
 .proj-memo-empty { margin-top: 4px; font-size: 12px; color: var(--text3); }
 #modal-memo textarea { width: 100%; resize: vertical; min-height: 90px; }
+
+/* ===== 案件編集での「新規追加/数量変更」ハイライト（積込チェックONで消える） ===== */
+.proj-item-row.item-changed { background: var(--warn-bg); box-shadow: inset 3px 0 0 var(--warn-text); }
+.proj-item-row.item-changed-new { background: var(--success-bg); box-shadow: inset 3px 0 0 var(--ok-text); }
+.item-flag-badge { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 700; white-space: nowrap; vertical-align: middle; }
+.item-flag-badge.is-new { color: #fff; background: var(--ok-text, #16a34a); }
+.item-flag-badge.is-qty { color: #fff; background: var(--warn-text, #d97706); }
