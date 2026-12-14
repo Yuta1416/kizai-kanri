@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v133';
+const APP_VERSION = 'v134';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -352,6 +352,73 @@ function render() {
   // 履歴は汎用renderでは描き直さない（自動更新(1分/5分)でスクロールや「さらに古い履歴」がリセットされるのを防ぐ）。
   //   履歴の描画は fetchHistory（タブを開く/さらに読み込む/手動更新）だけが行う。
   if (currentTab === 'dashboard') renderDashboard();
+  // チャットは汎用renderでは描き直さない（自動更新で会話ログが消えるのを防ぐ）。renderChatはタブを開いた時だけ。
+}
+
+// ========== AIチャットボット（機材Q&A / GAS action=chat 経由でGemini） ==========
+let chatMsgs = [];      // {role:'user'|'assistant', text:string} の会話ログ（端末内のみ）
+let chatBusy = false;   // 送信中の二重送信ロック
+function _chatEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function renderChat() {
+  const log = document.getElementById('chat-log');
+  if (!log) return;
+  if (!chatMsgs.length) {
+    log.innerHTML = '<div class="chat-hint">' +
+      '<i class="ti ti-message-chatbot"></i><div><b>機材について聞いてください</b>' +
+      '<div class="chat-hint-sub">在庫データをもとにAIが答えます。例：</div>' +
+      '<div class="chat-examples">' +
+      '<button class="chat-eg" onclick="chatAskExample(this)">SM58は今いくつ残ってる？</button>' +
+      '<button class="chat-eg" onclick="chatAskExample(this)">ワイヤレスマイクの総数は？</button>' +
+      '<button class="chat-eg" onclick="chatAskExample(this)">○○を前回使ったのはいつ？</button>' +
+      '</div></div></div>';
+    return;
+  }
+  let html = '';
+  chatMsgs.forEach(m => {
+    const cls = m.role === 'user' ? 'chat-msg chat-user' : 'chat-msg chat-ai';
+    const body = m.pending
+      ? '<span class="chat-typing"><span></span><span></span><span></span></span>'
+      : _chatEsc(m.text).replace(/\n/g, '<br>');
+    html += '<div class="' + cls + '"><div class="chat-bubble' + (m.error ? ' chat-err' : '') + '">' + body + '</div></div>';
+  });
+  log.innerHTML = html;
+  log.scrollTop = log.scrollHeight;
+}
+function chatAskExample(btn) {
+  const ci = document.getElementById('chat-input');
+  if (ci) { ci.value = btn.textContent; ci.focus(); }
+}
+function chatKeydown(ev) {
+  // Enterで送信、Shift+Enterで改行（スマホIME変換確定中のEnterは無視）
+  if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); sendChatMessage(); }
+}
+function sendChatMessage() {
+  if (chatBusy) return;
+  const ci = document.getElementById('chat-input');
+  const q = ci ? ci.value.trim() : '';
+  if (!q) return;
+  if (ci) ci.value = '';
+  chatMsgs.push({ role:'user', text:q });
+  const pending = { role:'assistant', text:'', pending:true };
+  chatMsgs.push(pending);
+  chatBusy = true;
+  const sendBtn = document.getElementById('chat-send');
+  if (sendBtn) sendBtn.disabled = true;
+  renderChat();
+  // 直近4ターン（user/assistant各4件まで=8メッセージ）を履歴として送る。pendingは除外。
+  const hist = chatMsgs.filter(m => !m.pending && m.text).slice(-9, -1).map(m => ({ role:m.role, text:m.text }));
+  gasJsonp({ action:'chat', q:q, history:JSON.stringify(hist) }, function(res){
+    pending.pending = false;
+    if (res && res.status === 'ok' && res.answer) {
+      pending.text = res.answer;
+    } else {
+      pending.text = (res && res.message) ? ('うまく答えられませんでした：' + res.message) : 'うまく答えられませんでした。通信状況を確認してもう一度お試しください。';
+      pending.error = true;
+    }
+    chatBusy = false;
+    if (sendBtn) sendBtn.disabled = false;
+    renderChat();
+  }, 0, 30000);
 }
 
 function renderStats() {
@@ -1031,7 +1098,7 @@ function switchTab(tab, el) {
   currentTab = tab;
   // 上部タブ＋スマホ下部ボトムナビの両方を data-tab で同期
   document.querySelectorAll('[data-tab]').forEach(t => t.classList.toggle('on', t.dataset.tab === tab));
-  ['all','inventory','out','special','reserve','loan','history','dashboard'].forEach(t => {
+  ['all','inventory','out','special','reserve','loan','history','dashboard','chat'].forEach(t => {
     const v = document.getElementById('view-'+t);
     if (v) v.style.display = t===tab ? 'block' : 'none';
   });
@@ -1042,6 +1109,7 @@ function switchTab(tab, el) {
   if (tab === 'loan') fetchLoanHistory(); // 拠点間の履歴もタブを開いた時に取得
   if (tab === 'dashboard') { renderDashboard(); fetchShiftFile(); }
   if (tab === 'all') { renderTopPage(); fetchStaffShiftFile(); if (!window._shiftWb) setTimeout(function(){ fetchShiftFile(); }, 500); }
+  if (tab === 'chat') { renderChat(); setTimeout(function(){ const ci=document.getElementById('chat-input'); if(ci) ci.focus(); }, 50); }
   // ビュー切替時は最上部へスクロール（スマホで見やすく）
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
 }

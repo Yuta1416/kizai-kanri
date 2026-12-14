@@ -82,6 +82,7 @@
     <button class="tab" data-tab="special" onclick="switchTab('special',this)"><i class="ti ti-tool" aria-hidden="true"></i> 修理・レンタル・不在</button>
     <button class="tab" data-tab="loan" onclick="switchTab('loan',this)"><i class="ti ti-arrows-exchange" aria-hidden="true"></i> 拠点間貸し借り</button>
     <button class="tab" data-tab="history" onclick="switchTab('history',this)"><i class="ti ti-history" aria-hidden="true"></i> 履歴</button>
+    <button class="tab" data-tab="chat" onclick="switchTab('chat',this)"><i class="ti ti-message-chatbot" aria-hidden="true"></i> AIに聞く</button>
   </nav>
 
   <div id="view-all">
@@ -246,6 +247,16 @@
 
   <div id="view-dashboard" style="display:none">
     <div id="dashboard-container"></div>
+  </div>
+
+  <div id="view-chat" style="display:none">
+    <div class="chat-wrap">
+      <div class="chat-log" id="chat-log"></div>
+      <div class="chat-input-bar">
+        <textarea id="chat-input" rows="1" placeholder="例: SM58は今いくつ残ってる？ / ○○の総数は？ / ○○を前回使ったのはいつ？" onkeydown="chatKeydown(event)"></textarea>
+        <button class="btn btn-primary" id="chat-send" onclick="sendChatMessage()" aria-label="送信"><i class="ti ti-send"></i></button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -426,6 +437,7 @@
   <button class="bnav-item" data-tab="special" onclick="switchTab('special',this)"><i class="ti ti-tool" aria-hidden="true"></i><span>修理他</span></button>
   <button class="bnav-item" data-tab="loan" onclick="switchTab('loan',this)"><i class="ti ti-arrows-exchange" aria-hidden="true"></i><span>貸し借り</span></button>
   <button class="bnav-item" data-tab="history" onclick="switchTab('history',this)"><i class="ti ti-history" aria-hidden="true"></i><span>履歴</span></button>
+  <button class="bnav-item" data-tab="chat" onclick="switchTab('chat',this)"><i class="ti ti-message-chatbot" aria-hidden="true"></i><span>AI</span></button>
 </nav>
 
 <div class="modal-backdrop" id="modal-error">
