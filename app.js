@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v137';
+const APP_VERSION = 'v138';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -228,7 +228,8 @@ function openMemoModal(project, dateKey, ev) {
 function saveMemo() {
   const text = (document.getElementById('memo-text').value || '').trim();
   const project = memoModalProject, dateKey = memoModalDateKey;
-  const by = getMyName(false) || '';
+  // 記入者名は任意。未設定でもプロンプトは出さず空のまま保存（getMyNameは未設定時にprompt()を呼ぶため使わない）。
+  let by = ''; try { by = (localStorage.getItem('kizai_my_name')||'').trim(); } catch(_) {}
   const btn = document.getElementById('memo-save-btn');
   if (btn) { btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader"></i> 保存中...'; }
   gasJsonp({ action:'memo_set', project: project, dateKey: dateKey, memo: text, by: by }, function(res){
