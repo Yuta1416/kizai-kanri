@@ -48,7 +48,6 @@
       <input type="file" id="ingest-file-input" accept=".xlsx,.xls" style="display:none" onchange="ingestUploadFile(this)">
       <input type="file" id="reingest-file-input" accept=".xlsx,.xls" style="display:none" onchange="reingestUploadFile(this)">
       <button class="btn btn-primary" onclick="triggerIngestUpload()" id="ingest-btn"><i class="ti ti-file-upload" aria-hidden="true"></i> エクセル投入</button>
-      <button class="btn" onclick="reloadData()" id="reload-btn" aria-label="データ更新"><i class="ti ti-refresh" aria-hidden="true"></i> 更新</button>
       <button class="btn" onclick="openActionSheet()" id="more-btn" aria-label="その他メニュー"><i class="ti ti-dots" aria-hidden="true"></i></button>
     </div>
   </header>
@@ -458,6 +457,7 @@
   <div class="more-sheet-panel">
     <div class="more-sheet-handle" onclick="closeActionSheet()"></div>
     <div class="more-grid">
+      <button class="more-tile" id="reload-btn" onclick="closeActionSheet();reloadData()"><i class="ti ti-refresh" aria-hidden="true"></i><span>更新</span></button>
       <button class="more-tile" onclick="closeActionSheet();resyncStock()"><i class="ti ti-calculator" aria-hidden="true"></i><span>在庫再計算</span></button>
       <button class="more-tile" onclick="closeActionSheet();location.href='https://kizai-kanri-tokyo.vercel.app'"><i class="ti ti-external-link" aria-hidden="true"></i><span>東京の機材管理を開く</span></button>
     </div>
