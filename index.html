@@ -372,6 +372,17 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="modal-memo">
+  <div class="modal">
+    <h3><i class="ti ti-note"></i> 積込メモ <span id="memo-title" style="color:var(--text2);font-size:13px;margin-left:8px"></span></h3>
+    <div class="fr"><label>メモ（積み込み時に気づいたこと・全員で共有されます）</label><textarea id="memo-text" rows="4" placeholder="例: トラック1台に収まらず2往復 / SM58のケーブル1本断線 / 返却時に要確認"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-memo')">キャンセル</button>
+      <button class="btn btn-primary" id="memo-save-btn" onclick="saveMemo()"><i class="ti ti-check"></i> 保存</button>
+    </div>
+  </div>
+</div>
+
 <!-- セル書式(塗り色/フォント色/太字)まで読める SheetJS 互換フォーク。現場スケジュールの色付き表示に使用 -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="app.js"></script>

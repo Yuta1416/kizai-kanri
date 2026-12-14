@@ -889,3 +889,13 @@ tr:hover td { background: var(--bg3); }
 .chat-input-bar .btn { flex-shrink: 0; height: 42px; width: 48px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
 .chat-input-bar .btn:disabled { opacity: .5; cursor: not-allowed; }
 @media (max-width: 640px) { .chat-wrap { height: calc(100vh - 200px); } .chat-bubble { max-width: 88%; } }
+
+/* ===== 積込メモ（予約/持ち出しの案件メモ・全員共有） ===== */
+.proj-memo { margin: 8px 6px 4px; padding: 8px 10px; border: 1px dashed var(--border2); border-radius: var(--radius); background: var(--bg3); }
+.proj-memo.has-memo { border-style: solid; border-color: var(--warn-text); background: var(--warn-bg); }
+.proj-memo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text2); }
+.proj-memo.has-memo .proj-memo-head { color: var(--warn-text); }
+.proj-memo-text { margin-top: 6px; font-size: 13px; line-height: 1.55; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+.proj-memo-by { margin-top: 4px; font-size: 11px; color: var(--text3); }
+.proj-memo-empty { margin-top: 4px; font-size: 12px; color: var(--text3); }
+#modal-memo textarea { width: 100%; resize: vertical; min-height: 90px; }

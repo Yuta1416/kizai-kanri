@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v136';
+const APP_VERSION = 'v137';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -182,6 +182,25 @@ let expandedGroups = new Set(); // 展開中グループ(project|dateKey)。自�
 let loadCheckBy = {};         // キー → チェックした人の名前（表示用）
 function loadCheckKey(project, dateKey, itemName) { return (project||'') + '｜' + (dateKey||'') + '｜' + (itemName||''); }
 function buildLoadCheckSet(arr) { const s = new Set(); loadCheckBy = {}; (arr||[]).forEach(c => { const k = loadCheckKey(c.project, c.dateKey, c.itemName); s.add(k); if (c.by) loadCheckBy[k] = c.by; }); return s; }
+// 現場メモ（案件×搬入日ごとに1つ・全員共有）。積み込み時に気づいたことを記入。
+let memos = {};  // "案件｜搬入日キー" -> {memo, by, at}
+let memoModalProject = '', memoModalDateKey = '';
+function memoKey(project, dateKey) { return (project||'') + '｜' + (dateKey||''); }
+function buildMemoMap(arr) { const m = {}; (arr||[]).forEach(x => { m[memoKey(x.project, x.dateKey)] = { memo:x.memo||'', by:x.by||'', at:x.at||'' }; }); return m; }
+function memoBlockHtml(project, dateKey) {
+  const mm = memos[memoKey(project, dateKey)];
+  const hasMemo = !!(mm && mm.memo);
+  const onclick = `openMemoModal('${String(project).replace(/'/g,"\\'")}','${String(dateKey).replace(/'/g,"\\'")}',event)`;
+  const bodyHtml = hasMemo
+    ? `<div class="proj-memo-text">${escHtml(mm.memo).replace(/\n/g,'<br>')}</div>`
+    + ((mm.by || mm.at) ? `<div class="proj-memo-by">${mm.by ? '✍ '+escHtml(mm.by) : ''}${mm.at ? '　'+escHtml(mm.at) : ''}</div>` : '')
+    : `<div class="proj-memo-empty">積み込み時に気づいたことをメモできます</div>`;
+  return `<div class="proj-memo${hasMemo ? ' has-memo' : ''}">
+    <div class="proj-memo-head"><span><i class="ti ti-note" aria-hidden="true"></i> 積込メモ</span>
+      <button class="act" style="font-size:11px" onclick="${onclick}"><i class="ti ti-pencil"></i> ${hasMemo ? '編集' : '追加'}</button>
+    </div>${bodyHtml}
+  </div>`;
+}
 // 積込チェックの「自分の名前」（端末ごとにlocalStorageで保持）
 function myNameLabel() { try { return (localStorage.getItem('kizai_my_name')||'').trim() || '(未設定)'; } catch(_) { return '(未設定)'; } }
 function getMyName(forcePrompt) {
@@ -195,6 +214,35 @@ function getMyName(forcePrompt) {
   return n;
 }
 function changeMyName() { getMyName(true); try { render(); } catch(_) {} }
+// 現場メモの編集モーダルを開く（グループ見出しのクリック=展開と干渉しないよう stopPropagation）
+function openMemoModal(project, dateKey, ev) {
+  if (ev) ev.stopPropagation();
+  memoModalProject = project; memoModalDateKey = dateKey;
+  const mm = memos[memoKey(project, dateKey)];
+  const titleEl = document.getElementById('memo-title'); if (titleEl) titleEl.textContent = project || '';
+  const ta = document.getElementById('memo-text'); if (ta) ta.value = mm ? mm.memo : '';
+  openModal('modal-memo');
+  setTimeout(function(){ const t=document.getElementById('memo-text'); if(t) t.focus(); }, 50);
+}
+// 現場メモを保存（サーバーへ・全員共有）。空で保存＝削除。
+function saveMemo() {
+  const text = (document.getElementById('memo-text').value || '').trim();
+  const project = memoModalProject, dateKey = memoModalDateKey;
+  const by = getMyName(false) || '';
+  const btn = document.getElementById('memo-save-btn');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader"></i> 保存中...'; }
+  gasJsonp({ action:'memo_set', project: project, dateKey: dateKey, memo: text, by: by }, function(res){
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ti ti-check"></i> 保存'; }
+    if (res && res.status === 'ok') {
+      const k = memoKey(project, dateKey);
+      if (text) memos[k] = { memo: text, by: res.by || by, at: res.at || '' }; else delete memos[k];
+      closeModal('modal-memo');
+      try { render(); } catch(_) {}
+    } else {
+      alert('メモの保存に失敗しました：' + ((res && res.message) || '通信エラー。もう一度お試しください'));
+    }
+  }, 0, 20000);
+}
 let loanHistory = [];        // 拠点間 貸し借りの履歴（専用タブ用）
 let _loanHistLoaded = false; // 一度でも取得できたか
 let _loanHistFetching = false;
@@ -817,7 +865,7 @@ function renderOut() {
             </button>
           </div>
         </div>
-        <div class="proj-group-body" style="display:${_open ? 'block' : 'none'}">${itemRows}</div>
+        <div class="proj-group-body" style="display:${_open ? 'block' : 'none'}">${itemRows}${memoBlockHtml(project, g.dateKey)}</div>
       </div>`;
   }).join('');
 }
@@ -2735,6 +2783,7 @@ function applyData(json) {
   }
 
   if (json.loadChecks) loadChecks = buildLoadCheckSet(json.loadChecks);
+  if (json.memos) memos = buildMemoMap(json.memos);
   if (json.reservations) {
     reservations = json.reservations;
     if (currentTab === 'reserve') renderReservations();
@@ -3774,7 +3823,7 @@ function renderReservations() {
             </button>
           </div>
         </div>
-        <div class="proj-group-body" style="display:${_open ? 'block' : 'none'}">${rows}</div>
+        <div class="proj-group-body" style="display:${_open ? 'block' : 'none'}">${rows}${memoBlockHtml(project, g.dateKey)}</div>
       </div>`;
   }).join('');
 }
