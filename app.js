@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v135';
+const APP_VERSION = 'v136';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -359,6 +359,8 @@ function render() {
 let chatMsgs = [];      // {role:'user'|'assistant', text:string} の会話ログ（端末内のみ）
 let chatBusy = false;   // 送信中の二重送信ロック
 function _chatEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+// AI回答の軽量マークダウン整形：**太字**→<strong>、行頭の * / - →中黒、改行→<br>（エスケープ後に適用で安全）
+function _chatFmt(s){ let h=_chatEsc(s); h=h.replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>'); h=h.replace(/^\s*[*\-]\s+/gm,'・'); h=h.replace(/\n/g,'<br>'); return h; }
 function renderChat() {
   const log = document.getElementById('chat-log');
   if (!log) return;
@@ -378,7 +380,7 @@ function renderChat() {
     const cls = m.role === 'user' ? 'chat-msg chat-user' : 'chat-msg chat-ai';
     const body = m.pending
       ? '<span class="chat-typing"><span></span><span></span><span></span></span>'
-      : _chatEsc(m.text).replace(/\n/g, '<br>');
+      : (m.role === 'user' ? _chatEsc(m.text).replace(/\n/g, '<br>') : _chatFmt(m.text));
     html += '<div class="' + cls + '"><div class="chat-bubble' + (m.error ? ' chat-err' : '') + '">' + body + '</div></div>';
   });
   log.innerHTML = html;
