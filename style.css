@@ -647,11 +647,9 @@ tr:hover td { background: var(--bg3); }
 .cal-cell.today {
   background: var(--primary-bg);
 }
+/* 今日：日付のサイズは他の日と同じまま、色＋太字だけで強調（丸で拡大しない＝サイズを変えない） */
 .cal-cell.today .cal-day-num {
-  background: var(--primary); color: #fff;
-  border-radius: 50%; width: 22px; height: 22px;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-weight: 700; text-align: center;
+  color: var(--primary); font-weight: 700;
 }
 /* 週末カラム */
 .cal-cell.sun .cal-day-num:not(.cal-cell.today *) { color: #dc2626; }
