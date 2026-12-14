@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v144';
+const APP_VERSION = 'v145';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -924,6 +924,7 @@ function renderSpecial() {
 function renderHistory() {
   const container = document.getElementById('hist-container');
   try {
+    buildHistProjectList();
     _renderHistoryInner(container);
   } catch(e) {
     container.innerHTML = `<div class="empty" style="color:#f99;padding:1rem;text-align:left;white-space:pre-wrap;font-family:monospace;font-size:11px">renderHistoryエラー: ${e.message}\n\nstack:\n${e.stack||''}</div>`;
@@ -947,6 +948,7 @@ function _renderHistoryInner(container) {
     if (SPECIAL_ACTIONS.has(h.action)) return;
     if (h.kind === '拠点間') return; // 拠点間 貸し借りは専用タブの履歴に表示
     if (!h.project) return;
+    if (_histProjectFilter && String(h.project).trim() !== _histProjectFilter) return; // 現場で絞り込み（完全一致）
     if (q) {
       const hit = [h.project, h.staff, h.model, h.note].some(v => String(v||'').toLowerCase().includes(q));
       if (!hit) return;
@@ -1107,9 +1109,9 @@ function _renderHistoryInner(container) {
       </div>`;
   }).join('');
 
-  // 「さらに古い履歴を読み込む」ボタン（サーバーにまだ古い履歴が残っている時だけ・検索中は出さない）
+  // 「さらに古い履歴を読み込む」ボタン（サーバーにまだ古い履歴が残っている時だけ・検索/現場絞り込み中は出さない）
   let moreHtml = '';
-  if (_histHasMore && !q) {
+  if (_histHasMore && !q && !_histProjectFilter) {
     const remain = Math.max(0, _histTotal - _gasHist.length);
     moreHtml = `<div style="text-align:center;padding:14px 0 4px">
       <button id="hist-more-btn" class="btn" style="padding:8px 18px;font-size:13px" onclick="fetchHistory(true)">
@@ -3007,6 +3009,44 @@ function fetchAllHistory() {
 function onHistSearch() {
   const q = (document.getElementById('hist-srch')?.value || '').trim();
   if (q && _histHasMore && !_histAllLoaded && !_historyFetching) fetchAllHistory();
+  renderHistory();
+}
+
+// ===== 現場（案件）で履歴を絞り込む：現場を選ぶとその現場の全期間の履歴だけを表示 =====
+let _histProjectFilter = '';
+let _histProjListSig = '';
+function buildHistProjectList() {
+  const dl = document.getElementById('hist-project-list');
+  if (!dl) return;
+  const set = new Set();
+  for (const h of history) {
+    if (!h || !h.project) continue;
+    if (h.kind === '拠点間') continue;
+    set.add(String(h.project).trim());
+  }
+  const sig = String(set.size);
+  if (sig === _histProjListSig) return; // 件数が変わらなければ作り直さない（描画のたびの再構築を避ける）
+  _histProjListSig = sig;
+  const list = [...set].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ja'));
+  dl.innerHTML = list.map(p => `<option value="${escHtml(p)}"></option>`).join('');
+}
+function ensureAllHistoryForPicker() {
+  // 現場ピッカーを使う時は全期間を対象にしたいので、未取得の古い履歴があれば全件取り寄せる
+  if (!_histAllLoaded && !_historyFetching && _histHasMore) fetchAllHistory();
+}
+function onHistProjectPick() {
+  const v = (document.getElementById('hist-project')?.value || '').trim();
+  _histProjectFilter = v;
+  const clr = document.getElementById('hist-clear-project');
+  if (clr) clr.style.display = v ? '' : 'none';
+  // 全期間を確実に対象にする（取得完了時に自動で再描画される）
+  if (v && !_histAllLoaded && !_historyFetching && _histHasMore) fetchAllHistory();
+  renderHistory();
+}
+function clearHistProject() {
+  _histProjectFilter = '';
+  const i = document.getElementById('hist-project'); if (i) i.value = '';
+  const clr = document.getElementById('hist-clear-project'); if (clr) clr.style.display = 'none';
   renderHistory();
 }
 
