@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v154';
+const APP_VERSION = 'v155';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -438,7 +438,7 @@ function renderChat() {
   chatMsgs.forEach(m => {
     const cls = m.role === 'user' ? 'chat-msg chat-user' : 'chat-msg chat-ai';
     const body = m.pending
-      ? '<span class="chat-typing"><span></span><span></span><span></span></span>'
+      ? ('<span class="chat-typing"><span></span><span></span><span></span></span>' + (m.slow ? '<span class="chat-slow-hint">回答に時間がかかっています…</span>' : ''))
       : (m.role === 'user' ? _chatEsc(m.text).replace(/\n/g, '<br>') : _chatFmt(m.text));
     html += '<div class="' + cls + '"><div class="chat-bubble' + (m.error ? ' chat-err' : '') + '">' + body + '</div></div>';
   });
@@ -466,9 +466,12 @@ function sendChatMessage() {
   const sendBtn = document.getElementById('chat-send');
   if (sendBtn) sendBtn.disabled = true;
   renderChat();
+  // 15秒経過しても応答が来ていなければ「回答に時間がかかっています…」を表示
+  const slowTimer = setTimeout(function(){ if (pending.pending) { pending.slow = true; renderChat(); } }, 15000);
   // 直近4ターン（user/assistant各4件まで=8メッセージ）を履歴として送る。pendingは除外。
   const hist = chatMsgs.filter(m => !m.pending && m.text).slice(-9, -1).map(m => ({ role:m.role, text:m.text }));
   gasJsonp({ action:'chat', q:q, history:JSON.stringify(hist) }, function(res){
+    clearTimeout(slowTimer);
     pending.pending = false;
     if (res && res.status === 'ok' && res.answer) {
       pending.text = res.answer;
