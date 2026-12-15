@@ -974,7 +974,9 @@ tr:hover td { background: var(--bg3); }
 
 /* ===== ① 在庫タブでは統計カード・凡例を畳んで一覧をすぐ見せる ===== */
 body.tab-inventory #stats,
-body.tab-inventory .legend { display: none; }
+body.tab-inventory .legend,
+body.tab-chat #stats,
+body.tab-chat .legend { display: none; }
 
 /* ===== ② 在庫の検索/フィルタ行を上部固定（スクロールしても常に操作可能） ===== */
 #view-inventory .controls {

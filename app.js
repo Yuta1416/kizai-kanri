@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v152';
+const APP_VERSION = 'v153';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -1167,6 +1167,7 @@ function switchTab(tab, el) {
   if (_moreBtn) _moreBtn.classList.toggle('on', ['special','loan','history','chat'].includes(tab));
   // ① 在庫タブのときだけ統計/凡例を畳む（body.tab-inventory）＋ ④ 固定見出しの位置を更新
   document.body.classList.toggle('tab-inventory', tab === 'inventory');
+  document.body.classList.toggle('tab-chat', tab === 'chat'); // AIチャットは統計/凡例を畳んで入力欄を画面内に
   if (tab === 'inventory') setTimeout(updateInvStickyTop, 0);
   ['all','inventory','out','special','reserve','loan','history','dashboard','chat'].forEach(t => {
     const v = document.getElementById('view-'+t);
