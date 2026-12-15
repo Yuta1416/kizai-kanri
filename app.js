@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v145';
+const APP_VERSION = 'v146';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -3863,6 +3863,39 @@ function renderTopPage() {
       }).join('');
     }
   }
+  renderHomeMemos();
+}
+
+// ホーム右カラム：現場の申し送り（現場メモの新着を最大5件）
+function renderHomeMemos() {
+  const el = document.getElementById('home-memos');
+  if (!el) return;
+  const items = [];
+  for (const k in memos) {
+    const mm = memos[k];
+    if (!mm || !mm.memo) continue;
+    const parts = String(k).split('｜');
+    const t = mm.at ? new Date(mm.at).getTime() : 0;
+    items.push({ project: parts[0] || '', dateKey: parts[1] || '', memo: mm.memo, by: mm.by || '', at: mm.at || '', t: isNaN(t) ? 0 : t });
+  }
+  if (!items.length) {
+    el.innerHTML = '<div style="text-align:center;padding:1.2rem;color:var(--text2);font-size:13px">申し送りはまだありません</div>';
+    return;
+  }
+  items.sort((a, b) => b.t - a.t);
+  el.innerHTML = items.slice(0, 5).map(m => {
+    const dispDate = (m.dateKey && m.dateKey.length === 8)
+      ? `${+m.dateKey.slice(4,6)}/${+m.dateKey.slice(6,8)}` : '';
+    const onclick = `openMemoModal('${String(m.project).replace(/'/g,"\\'")}','${String(m.dateKey).replace(/'/g,"\\'")}',event)`;
+    return `<div class="home-memo-item" onclick="${onclick}">
+      <div class="home-memo-top">
+        <span class="home-memo-proj">${escHtml(m.project)}</span>
+        ${dispDate ? `<span class="home-memo-date"><i class="ti ti-calendar"></i> 搬入 ${dispDate}</span>` : ''}
+      </div>
+      <div class="home-memo-text">${escHtml(m.memo).replace(/\n/g,'<br>')}</div>
+      ${(m.by || m.at) ? `<div class="home-memo-by">${m.by ? '✍ '+escHtml(m.by) : ''}${m.at ? '　'+escHtml(m.at) : ''}</div>` : ''}
+    </div>`;
+  }).join('');
 }
 
 function fetchShortageLog() {
