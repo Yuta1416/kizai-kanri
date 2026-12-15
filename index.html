@@ -419,23 +419,28 @@
 
 <!-- 案件編集モーダル -->
 <div class="modal-backdrop" id="modal-edit-project">
-  <div class="modal" style="max-width:640px">
-    <h3><i class="ti ti-edit" aria-hidden="true"></i> 案件を編集 <span id="ep-title" style="color:var(--text2);font-size:13px;margin-left:8px"></span></h3>
-    <div class="fr" style="max-height:60vh;overflow-y:auto">
+  <div class="modal ep-modal">
+    <h3><i class="ti ti-edit" aria-hidden="true"></i> 案件を編集 <span id="ep-title" class="ep-subtitle"></span></h3>
+    <div class="ep-scroll">
+      <div class="ep-sec-label"><i class="ti ti-clipboard-text" aria-hidden="true"></i> 基本情報</div>
       <div class="ep-field"><label>案件名</label><input id="ep-project" type="text"></div>
-      <div class="ep-field"><label>担当者</label><input id="ep-staff" type="text" list="ep-staff-datalist"><datalist id="ep-staff-datalist"></datalist></div>
-      <div class="ep-field"><label>車両</label><input id="ep-vehicle" type="text" placeholder="例: キャラバン・トラック" list="ep-vehicle-datalist"><datalist id="ep-vehicle-datalist"></datalist></div>
-      <div class="ep-field"><label>搬入日</label><input id="ep-dateout" type="text" placeholder="2026/7/22" oninput="epRevalidateQty()"></div>
-      <div class="ep-field"><label>返却日</label><input id="ep-dateret" type="text" placeholder="2026/7/22" oninput="epRevalidateQty()"></div>
-      <div style="margin:12px 0 6px;font-size:13px;color:var(--text2);display:flex;justify-content:space-between;align-items:center">
-        <span>機材</span>
-        <button class="btn" style="padding:3px 8px;font-size:11px" onclick="epAddItem('own')"><i class="ti ti-plus"></i> 自社</button>
+      <div class="ep-row2">
+        <div class="ep-field"><label>担当者</label><input id="ep-staff" type="text" list="ep-staff-datalist"><datalist id="ep-staff-datalist"></datalist></div>
+        <div class="ep-field"><label>車両</label><input id="ep-vehicle" type="text" placeholder="例: キャラバン" list="ep-vehicle-datalist"><datalist id="ep-vehicle-datalist"></datalist></div>
+      </div>
+      <div class="ep-row2">
+        <div class="ep-field"><label>搬入日</label><input id="ep-dateout" type="text" placeholder="2026/7/22" oninput="epRevalidateQty()"></div>
+        <div class="ep-field"><label>返却日</label><input id="ep-dateret" type="text" placeholder="2026/7/22" oninput="epRevalidateQty()"></div>
+      </div>
+      <div class="ep-sec-label ep-sec-gear">
+        <span><i class="ti ti-packages" aria-hidden="true"></i> 機材<span id="ep-count" class="ep-count"></span></span>
+        <span class="ep-add-group">
+          <button class="ep-add-btn ep-add-own" onclick="epAddItem('own')"><i class="ti ti-plus" aria-hidden="true"></i> 自社</button>
+          <button class="ep-add-btn ep-add-rental" onclick="epAddItem('rental')"><i class="ti ti-building-store" aria-hidden="true"></i> レンタル</button>
+          <button class="ep-add-btn ep-add-free" onclick="epAddItem('free')"><i class="ti ti-note" aria-hidden="true"></i> フリー</button>
+        </span>
       </div>
       <div id="ep-items"></div>
-      <div style="margin-top:8px;display:flex;gap:6px">
-        <button class="btn" style="padding:3px 8px;font-size:11px" onclick="epAddItem('rental')"><i class="ti ti-building-store"></i> レンタル追加</button>
-        <button class="btn" style="padding:3px 8px;font-size:11px" onclick="epAddItem('free')"><i class="ti ti-note"></i> フリー追加</button>
-      </div>
     </div>
     <div class="modal-actions">
       <button class="btn" onclick="closeModal('modal-edit-project')">キャンセル</button>

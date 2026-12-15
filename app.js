@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v163';
+const APP_VERSION = 'v164';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -2501,7 +2501,7 @@ function renderEpItems() {
     const qOver = isFinite(qMax) && (parseInt(it.qty)||0) > qMax;
     const qtyStyle = qOver ? ` style="border-color:var(--danger,#dc2626);background:color-mix(in srgb,var(--danger,#dc2626) 8%,transparent)" title="在庫を超えています（この期間の空き: ${qMax}台）"` : '';
     const qtyMaxAttr = isFinite(qMax) ? ` max="${qMax}"` : '';
-    return `<div class="ep-item-row" data-i="${i}">
+    return `<div class="ep-item-row ep-item-${it.kind}" data-i="${i}">
       ${modelDatalist}
       <span class="ep-badge ep-${it.kind}">${kindLabel[it.kind]||it.kind}</span>
       ${showMaker ? `<input class="ep-in-maker" ${makerListAttr} placeholder="会社/メーカー" value="${escHtml(it.maker||'')}" oninput="epItemsState[${i}].maker=this.value" onchange="epOnMakerChange(${i},this.value)">` : ''}
@@ -2511,6 +2511,7 @@ function renderEpItems() {
     </div>`;
   }).join('');
   document.getElementById('ep-items').innerHTML = makerDatalist + (html || '<div style="color:var(--text2);font-size:12px;padding:8px 0">（機材なし＝人員のみ現場として登録されます）</div>');
+  const epCnt = document.getElementById('ep-count'); if (epCnt) epCnt.textContent = epItemsState.length ? `（${epItemsState.length}）` : '';
 }
 // メーカーを入れ/選んだら、その行の型番候補をそのメーカーの機材に絞り直す
 function epOnMakerChange(i, val) {
