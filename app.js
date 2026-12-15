@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v149';
+const APP_VERSION = 'v150';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -3523,7 +3523,7 @@ function renderShiftSheet(idx) {
 
 // 現場スケジュールを「A1:Y列×95行」に固定し、結合セル＋元エクセルのセル色/文字色/太字を反映して描画。
 // （標準の sheet_to_html は色を落とすため、cellStyles で読んだ cell.s を使って自前で組む）
-const SHIFT_MAX_COL = 15;  // P列(0始まり=15)まで表示（右側Q列以降は省略して横スクロールを無くす）
+const SHIFT_MAX_COL = 18;  // S列(0始まり=18)まで表示（右側T列以降は省略）
 const SHIFT_MAX_ROW = 94;  // 95行目(0始まり=94)まで
 function shiftSheetToColoredHtml(ws) {
   if (!ws || !ws['!ref']) return '<div style="padding:1rem;color:var(--text2)">データがありません</div>';
