@@ -612,10 +612,14 @@ tr:hover td { background: var(--bg3); }
    ※塗りセルはヘッダー行(sticky背景bg2)にも出るため !important で色を優先。 */
 .shift-table-wrap td[data-fill] { background: var(--cell) !important; color: #1f2937; }
 /* ダークは同じ色をダーク地に溶かした淡いトーン＋通常の明字＝浮かず読める。罫線も少し濃く。 */
+/* OS追従（手動テーマ未指定）時のダーク */
 @media (prefers-color-scheme: dark) {
-  .shift-table-wrap td, .shift-table-wrap th { border-color: rgba(255,255,255,0.14); }
-  .shift-table-wrap td[data-fill] { background: color-mix(in srgb, var(--cell) 24%, var(--bg2)) !important; color: var(--text); }
+  :root:not([data-theme]) .shift-table-wrap td, :root:not([data-theme]) .shift-table-wrap th { border-color: rgba(255,255,255,0.14); }
+  :root:not([data-theme]) .shift-table-wrap td[data-fill] { background: color-mix(in srgb, var(--cell) 24%, var(--bg2)) !important; color: var(--text); }
 }
+/* 手動でダークを選んだ時（OS設定に関わらず） */
+:root[data-theme="dark"] .shift-table-wrap td, :root[data-theme="dark"] .shift-table-wrap th { border-color: rgba(255,255,255,0.14); }
+:root[data-theme="dark"] .shift-table-wrap td[data-fill] { background: color-mix(in srgb, var(--cell) 24%, var(--bg2)) !important; color: var(--text); }
 .sft-cell { border: 1px solid var(--border); padding: 4px 6px; vertical-align: top; word-break: break-all; font-size: 11px; }
 .sft-hd { background: var(--bg3); font-weight: 600; text-align: center; font-size: 10px; }
 .sft-hd-blue { background: #dbeafe; color: #1d4ed8; }
@@ -626,13 +630,19 @@ tr:hover td { background: var(--bg3); }
 .sft-sat-txt { color: #1d4ed8; }
 .sft-sun-txt { color: #b91c1c; }
 @media (prefers-color-scheme: dark) {
-  .sft-hd-blue { background: rgba(96,165,250,0.25); color: #93c5fd; }
-  .sft-blue { background: rgba(96,165,250,0.15); }
-  .sft-sat { background: rgba(59,130,246,0.18); }
-  .sft-sun { background: rgba(239,68,68,0.18); }
-  .sft-sat-txt { color: #93c5fd; }
-  .sft-sun-txt { color: #fca5a5; }
+  :root:not([data-theme]) .sft-hd-blue { background: rgba(96,165,250,0.25); color: #93c5fd; }
+  :root:not([data-theme]) .sft-blue { background: rgba(96,165,250,0.15); }
+  :root:not([data-theme]) .sft-sat { background: rgba(59,130,246,0.18); }
+  :root:not([data-theme]) .sft-sun { background: rgba(239,68,68,0.18); }
+  :root:not([data-theme]) .sft-sat-txt { color: #93c5fd; }
+  :root:not([data-theme]) .sft-sun-txt { color: #fca5a5; }
 }
+:root[data-theme="dark"] .sft-hd-blue { background: rgba(96,165,250,0.25); color: #93c5fd; }
+:root[data-theme="dark"] .sft-blue { background: rgba(96,165,250,0.15); }
+:root[data-theme="dark"] .sft-sat { background: rgba(59,130,246,0.18); }
+:root[data-theme="dark"] .sft-sun { background: rgba(239,68,68,0.18); }
+:root[data-theme="dark"] .sft-sat-txt { color: #93c5fd; }
+:root[data-theme="dark"] .sft-sun-txt { color: #fca5a5; }
 
 .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .dash-card {
