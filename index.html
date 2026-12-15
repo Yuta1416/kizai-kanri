@@ -37,11 +37,11 @@
     <div class="topbar-left">
       <span class="site-badge" style="background:linear-gradient(135deg,#2563eb,#60a5fa)" aria-hidden="true">大</span>
       <h1>機材在庫管理</h1>
-      <span id="last-updated" style="font-size:11px;color:var(--text2);margin-left:8px;white-space:nowrap"></span>
-      <span id="app-version-hd" style="font-size:10px;color:var(--text2);opacity:.55;margin-left:6px;white-space:nowrap"></span>
+      <span id="last-updated" class="hd-chip" style="margin-left:10px;display:none" title="在庫データの最終同期時刻"></span>
+      <span id="app-version-hd" style="font-size:10px;color:var(--text2);opacity:.55;margin-left:8px;white-space:nowrap"></span>
     </div>
     <div class="topbar-right">
-      <span id="template-updated" style="font-size:10px;color:var(--text2);margin:0 2px 0 0;white-space:nowrap" title="荷だし表テンプレの最終更新日"></span>
+      <span id="template-updated" class="hd-chip" style="margin:0 6px 0 0;display:none" title="荷だし表テンプレの最終更新日"></span>
       <button class="btn" onclick="downloadTemplate()" id="template-dl-btn"><i class="ti ti-file-download" aria-hidden="true"></i> 荷だし表DL</button>
       <input type="file" id="template-file-input" accept=".xlsx,.xls" style="display:none" onchange="templateUploadFile(this)">
       <button class="btn" onclick="triggerTemplateUpload()" id="template-btn"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> 荷だし表更新</button>

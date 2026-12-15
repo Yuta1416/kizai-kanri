@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v165';
+const APP_VERSION = 'v166';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -2216,8 +2216,9 @@ function fetchTemplateUpdated() {
   if (!el) return;
   gasJsonp({ action: 'template_meta' }, function(json) {
     if (json && json.status === 'ok' && json.updated) {
-      el.textContent = '更新 ' + json.updated;
+      el.innerHTML = '<i class="ti ti-file-spreadsheet" aria-hidden="true"></i> 荷だし表 ' + json.updated;
       el.title = '荷だし表テンプレの最終更新日: ' + json.updated;
+      el.style.display = '';
     }
   });
 }
@@ -2280,7 +2281,7 @@ function templateUploadFile(input) {
     // 最終更新日の表示を当日に即更新（送信は no-cors で結果を待てないため楽観更新）＋少し後に再取得
     try {
       const _tu = document.getElementById('template-updated');
-      if (_tu) { const _n = new Date(); const _s = _n.getFullYear() + '/' + (_n.getMonth()+1) + '/' + _n.getDate(); _tu.textContent = '更新 ' + _s; _tu.title = '荷だし表テンプレの最終更新日: ' + _s; }
+      if (_tu) { const _n = new Date(); const _s = _n.getFullYear() + '/' + (_n.getMonth()+1) + '/' + _n.getDate(); _tu.innerHTML = '<i class="ti ti-file-spreadsheet" aria-hidden="true"></i> 荷だし表 ' + _s; _tu.title = '荷だし表テンプレの最終更新日: ' + _s; _tu.style.display = ''; }
     } catch(_e){}
     setTimeout(fetchTemplateUpdated, 4000);
     alert('荷だし表を更新しました。数秒後にSlack/LINEへ更新通知が届きます。');
@@ -2815,9 +2816,14 @@ function setLastUpdated(ts, updating) {
   const t = _lastDataTs ? new Date(_lastDataTs) : null;
   const hhmm = t ? (t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0')) : '';
   if (updating) {
-    el.innerHTML = '<i class="ti ti-loader-2 spinning" aria-hidden="true" style="font-size:11px"></i> 更新中…' + (hhmm ? ` <span style="opacity:.65">(最終 ${hhmm})</span>` : '');
+    el.style.display = '';
+    el.innerHTML = '<i class="ti ti-loader-2 spinning" aria-hidden="true"></i> データ更新中…' + (hhmm ? ` <span style="opacity:.6">最終 ${hhmm}</span>` : '');
+  } else if (hhmm) {
+    el.style.display = '';
+    el.innerHTML = '<i class="ti ti-refresh" aria-hidden="true"></i> データ更新 ' + hhmm;
   } else {
-    el.textContent = hhmm ? ('最終更新 ' + hhmm) : '';
+    el.style.display = 'none';
+    el.textContent = '';
   }
 }
 

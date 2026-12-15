@@ -131,6 +131,15 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
 }
 .btn-primary:hover { background: var(--primary-2); color: #fff; border-color: var(--primary-2); }
 
+/* ヘッダーの更新チップ（データ時刻 / 荷だし表日付） */
+.hd-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; color: var(--text2);
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+}
+.hd-chip i { font-size: 12px; opacity: .85; }
+
 /* ===== 統計カード ===== */
 .stats {
   display: grid; grid-template-columns: repeat(5, 1fr);
