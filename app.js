@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v166';
+const APP_VERSION = 'v167';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -1445,8 +1445,20 @@ function openNoteModal(idx) {
   openModal('modal-note');
 }
 function doEditNote() {
-  inv[noteIdx].note=document.getElementById('note-text').value;
+  const item = inv[noteIdx];
+  const newNote = document.getElementById('note-text').value;
+  item.note = newNote;
   closeModal('modal-note'); render();
+  // ★サーバー（在庫マスターD列）へ保存。これが無いと次のデータ再取得で備考が消える。
+  if (!item.row) return; // 合成在庫（借用など）はマスター行が無いので保存不可
+  gasJsonp({ action: 'edit_inventory_item', data: JSON.stringify({
+    row: item.row, cat: item.cat, maker: item.maker, model: item.model,
+    note: newNote, total: item.total, origModel: item.model
+  })}, json => {
+    if (!json || json.status !== 'ok') {
+      alert('備考の保存に失敗しました: ' + ((json && json.message) || '通信エラー') + '\nもう一度お試しください。');
+    }
+  });
 }
 
 // GASへJSONPで送信（レスポンスのstatusを受け取れる）
