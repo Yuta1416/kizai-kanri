@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v146';
+const APP_VERSION = 'v147';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -3866,7 +3866,7 @@ function renderTopPage() {
   renderHomeMemos();
 }
 
-// ホーム右カラム：現場の申し送り（現場メモの新着を最大5件）
+// ホーム右カラム：現場メモ（新着を最大5件）
 function renderHomeMemos() {
   const el = document.getElementById('home-memos');
   if (!el) return;
@@ -3879,7 +3879,7 @@ function renderHomeMemos() {
     items.push({ project: parts[0] || '', dateKey: parts[1] || '', memo: mm.memo, by: mm.by || '', at: mm.at || '', t: isNaN(t) ? 0 : t });
   }
   if (!items.length) {
-    el.innerHTML = '<div style="text-align:center;padding:1.2rem;color:var(--text2);font-size:13px">申し送りはまだありません</div>';
+    el.innerHTML = '<div style="text-align:center;padding:1.2rem;color:var(--text2);font-size:13px">メモはまだありません</div>';
     return;
   }
   items.sort((a, b) => b.t - a.t);
