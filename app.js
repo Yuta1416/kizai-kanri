@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v151';
+const APP_VERSION = 'v152';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -1179,7 +1179,7 @@ function switchTab(tab, el) {
   if (tab === 'loan') fetchLoanHistory(); // 拠点間の履歴もタブを開いた時に取得
   if (tab === 'dashboard') { renderDashboard(); fetchShiftFile(); }
   if (tab === 'all') { renderTopPage(); fetchStaffShiftFile(); if (!window._shiftWb) setTimeout(function(){ fetchShiftFile(); }, 500); }
-  if (tab === 'chat') { chatMsgs = []; chatBusy = false; renderChat(); setTimeout(function(){ const ci=document.getElementById('chat-input'); if(ci) ci.focus(); }, 50); } // 開くたびにスタート画面へ（前の会話は残さない）
+  if (tab === 'chat') { chatMsgs = []; chatBusy = false; renderChat(); setTimeout(function(){ const ci=document.getElementById('chat-input'); if(ci){ try{ ci.focus({ preventScroll: true }); }catch(_e){ ci.focus(); } } }, 50); } // 開くたびにスタート画面へ（前の会話は残さない）。preventScrollで入力欄フォーカス時に画面がずれないように
   // ビュー切替時は最上部へスクロール（スマホで見やすく）
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
 }
