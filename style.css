@@ -167,7 +167,7 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
 .stat-gray    .stat-val  { color: var(--gray-text); }
 
 /* ===== バッジ ===== */
-.legend { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.legend { display: none; }
 .badge {
   display: inline-flex; align-items: center; gap: 4px;
   padding: 3px 9px; border-radius: 999px;
