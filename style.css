@@ -1042,3 +1042,32 @@ body.tab-chat .legend { display: none; }
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .home-memo-by { font-size: 11px; color: var(--text2); margin-top: 5px; }
+
+/* ホーム：現場メモ / 積込進捗 切り替えタブ */
+.home-feed-tabs { display: flex; gap: 6px; }
+.home-feed-tab {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 11px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--bg3);
+  color: var(--text2); font-size: 12.5px; font-weight: 700;
+  cursor: pointer; transition: background .12s, color .12s, border-color .12s;
+}
+.home-feed-tab i { font-size: 15px; }
+.home-feed-tab:hover { border-color: var(--primary); color: var(--text); }
+.home-feed-tab.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.home-feed-tab.on i { color: #fff; }
+/* ホーム：積込進捗アイテム */
+.home-load-item {
+  padding: 10px 12px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border);
+  margin-bottom: 8px; cursor: pointer;
+  transition: background .12s, border-color .12s;
+}
+.home-load-item:last-child { margin-bottom: 0; }
+.home-load-item:hover { background: var(--bg4); border-color: var(--primary); }
+.home-load-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.home-load-count { font-size: 11.5px; font-weight: 700; color: var(--text2); white-space: nowrap; flex-shrink: 0; }
+.home-load-count.done { color: var(--success-text); }
+.home-load-bar { height: 7px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.home-load-fill { height: 100%; border-radius: 999px; background: var(--primary); transition: width .2s; }
+.home-load-fill.done { background: var(--success-text); }

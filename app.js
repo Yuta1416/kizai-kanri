@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v157';
+const APP_VERSION = 'v158';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -3867,7 +3867,81 @@ function renderTopPage() {
       }).join('');
     }
   }
+  renderHomeFeeds();
+}
+
+// ホーム右カラム：現場メモ / 積込進捗 の表示を更新（保存された表示を復元）
+function renderHomeFeeds() {
   renderHomeMemos();
+  let feed = 'memos';
+  try { feed = localStorage.getItem('homeFeed') || 'memos'; } catch (_e) {}
+  _setHomeFeed(feed, null);
+}
+// タブ押下で切り替え（選択を保存）
+function switchHomeFeed(feed, btn) {
+  try { localStorage.setItem('homeFeed', feed); } catch (_e) {}
+  _setHomeFeed(feed, btn);
+}
+function _setHomeFeed(feed, btn) {
+  document.querySelectorAll('.home-feed-tab').forEach(b => b.classList.toggle('on', btn ? b === btn : b.dataset.feed === feed));
+  const m = document.getElementById('home-memos');
+  const l = document.getElementById('home-loadprog');
+  if (!m || !l) return;
+  if (feed === 'load') { m.style.display = 'none'; l.style.display = ''; renderHomeLoadProgress(); }
+  else { l.style.display = 'none'; m.style.display = ''; }
+}
+
+// ホーム右カラム：積込進捗（搬入が近い順・現場ごとのチェック済み/全体）
+function renderHomeLoadProgress() {
+  const el = document.getElementById('home-loadprog');
+  if (!el) return;
+  if (!reservations || !reservations.length) {
+    el.innerHTML = '<div style="text-align:center;padding:1.2rem;color:var(--text2);font-size:13px">積込予定はありません</div>';
+    return;
+  }
+  const groups = {};
+  reservations.forEach(r => {
+    const proj = r.project || '（案件名未入力）';
+    const dk = dateKeyOf(r.dateOut);
+    const key = proj + '｜' + dk;
+    if (!groups[key]) groups[key] = { project: proj, dateKey: dk, dateOut: r.dateOut, items: [] };
+    groups[key].items.push(r);
+  });
+  const list = Object.values(groups).sort((a, b) => {
+    const da = parseDate(a.dateOut), db = parseDate(b.dateOut);
+    return (da ? da.getTime() : Infinity) - (db ? db.getTime() : Infinity);
+  });
+  el.innerHTML = list.slice(0, 8).map(g => {
+    const total = g.items.length;
+    const checked = g.items.filter(r => loadChecks.has(loadCheckKey(g.project, g.dateKey, (r.itemName || r.model || '')))).length;
+    const pct = total ? Math.round(checked / total * 100) : 0;
+    const done = total > 0 && checked === total;
+    const dispDate = (g.dateKey && g.dateKey.length === 8) ? `${+g.dateKey.slice(4,6)}/${+g.dateKey.slice(6,8)}` : '';
+    const onclick = `openReserveGroup('${String(g.project).replace(/'/g,"\\'")}','${String(g.dateKey).replace(/'/g,"\\'")}',event)`;
+    return `<div class="home-load-item" onclick="${onclick}">
+      <div class="home-load-top">
+        <span class="home-memo-proj">${escHtml(g.project)}</span>
+        <span class="home-load-count${done ? ' done' : ''}">${done ? '<i class="ti ti-checks"></i> 完了 ' : ''}積込 ${checked}/${total}</span>
+      </div>
+      <div class="home-load-bar"><div class="home-load-fill${done ? ' done' : ''}" style="width:${pct}%"></div></div>
+      ${dispDate ? `<div class="home-memo-by"><i class="ti ti-calendar"></i> 搬入 ${dispDate}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// 積込進捗アイテム → 予約タブの該当グループを展開してスクロール
+function openReserveGroup(project, dateKey, e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  const gkey = (project || '') + '|' + (dateKey || '');
+  expandedGroups.add(gkey);
+  const btn = document.querySelector('.tab[data-tab="reserve"]');
+  switchTab('reserve', btn);
+  setTimeout(function() {
+    const groupsEl = document.querySelectorAll('#reserve-container .proj-group');
+    for (const gEl of groupsEl) {
+      if (gEl.dataset && gEl.dataset.gkey === gkey) { gEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; }
+    }
+  }, 120);
 }
 
 // ホーム右カラム：現場メモ（新着を最大5件）
