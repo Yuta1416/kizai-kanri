@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v170';
+const APP_VERSION = 'v171';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -197,6 +197,26 @@ let memos = {};  // "案件｜搬入日キー" -> {memo, by, at}
 let memoModalProject = '', memoModalDateKey = '';
 function memoKey(project, dateKey) { return (project||'') + '｜' + (dateKey||''); }
 function buildMemoMap(arr) { const m = {}; (arr||[]).forEach(x => { m[memoKey(x.project, x.dateKey)] = { memo:x.memo||'', by:x.by||'', at:x.at||'' }; }); return m; }
+// 現場メモの「保存/削除の意図」を再取得後も維持するガード。
+//   空保存(=削除)やメモ編集の直後に自動更新(fetchFromSpreadsheet)が走ると、サーバーへ反映される前の
+//   内容で memos を作り直してしまい、消したはずのメモが復活表示される。保存意図を覚えておき、
+//   サーバーが追いつくまで再取得結果に上書き適用する（追いついたら自動で解除）。
+let memoPending = {};  // memoKey -> { text:'<保存したい内容。空=削除>', ts }
+function applyMemoPending() {
+  const now = Date.now();
+  Object.keys(memoPending).forEach(k => {
+    const p = memoPending[k];
+    if (now - p.ts > 120000) { delete memoPending[k]; return; }  // 2分で諦めてサーバーを信頼
+    const serverHas = !!(memos[k] && memos[k].memo);
+    if (p.text === '') {
+      if (!serverHas) delete memoPending[k];  // サーバーも消えた＝解除
+      else delete memos[k];                   // まだ残っている＝握りつぶす
+    } else {
+      if (memos[k] && memos[k].memo === p.text) delete memoPending[k];  // 一致＝解除
+      else memos[k] = { memo:p.text, by:(memos[k]&&memos[k].by)||'', at:(memos[k]&&memos[k].at)||'' };
+    }
+  });
+}
 function memoBlockHtml(project, dateKey) {
   const mm = memos[memoKey(project, dateKey)];
   const hasMemo = !!(mm && mm.memo);
@@ -274,14 +294,18 @@ function saveMemo() {
   let by = ''; try { by = (localStorage.getItem('kizai_my_name')||'').trim(); } catch(_) {}
   const btn = document.getElementById('memo-save-btn');
   if (btn) { btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader"></i> 保存中...'; }
+  const k = memoKey(project, dateKey);
+  // 保存意図を記録（送信中に自動更新が走っても、消した/変えた内容が復活しないようにする）
+  memoPending[k] = { text: text, ts: Date.now() };
   gasJsonp({ action:'memo_set', project: project, dateKey: dateKey, memo: text, by: by }, function(res){
     if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ti ti-check"></i> 保存'; }
     if (res && res.status === 'ok') {
-      const k = memoKey(project, dateKey);
       if (text) memos[k] = { memo: text, by: res.by || by, at: res.at || '' }; else delete memos[k];
+      memoPending[k] = { text: text, ts: Date.now() };  // ガードのタイマーを更新（後続の再取得に備える）
       closeModal('modal-memo');
       try { render(); } catch(_) {}
     } else {
+      delete memoPending[k];  // 失敗＝意図を取り消してサーバーの状態を尊重
       alert('メモの保存に失敗しました：' + ((res && res.message) || '通信エラー。もう一度お試しください'));
     }
   }, 0, 20000);
@@ -2939,7 +2963,7 @@ function applyData(json) {
 
   if (json.loadChecks) loadChecks = buildLoadCheckSet(json.loadChecks);
   itemFlags = json.itemFlags ? buildItemFlagMap(json.itemFlags) : {};
-  if (json.memos) memos = buildMemoMap(json.memos);
+  if (json.memos) { memos = buildMemoMap(json.memos); applyMemoPending(); }
   if (json.reservations) {
     reservations = json.reservations;
     if (currentTab === 'reserve') renderReservations();
