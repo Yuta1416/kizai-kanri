@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v171';
+const APP_VERSION = 'v172';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -173,6 +173,7 @@ function dateKeyOf(str) {
   return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
 }
 let currentTab = 'all';
+let _bgRefresh = false; // true=自動更新(5分毎)中。見ている画面を作り直さない（スクロール飛び/案件が閉じるのを防ぐ）
 let coIdx=-1, retIdx=-1, retOutIdx=-1, spIdx=-1, noteIdx=-1;
 let rentalRanking = [];
 let conflicts = [];
@@ -2966,10 +2967,10 @@ function applyData(json) {
   if (json.memos) { memos = buildMemoMap(json.memos); applyMemoPending(); }
   if (json.reservations) {
     reservations = json.reservations;
-    if (currentTab === 'reserve') renderReservations();
+    if (!_bgRefresh && currentTab === 'reserve') renderReservations();
   }
 
-  if (currentTab === 'out') renderOut();
+  if (!_bgRefresh && currentTab === 'out') renderOut();
 
   rentalRanking = json.rentalRanking || [];
   conflicts = json.conflicts || [];
@@ -2980,7 +2981,7 @@ function applyData(json) {
     loans = { out: [], in: [] };
   }
   renderConflictBanner();
-  if (currentTab === 'dashboard') renderDashboard();
+  if (!_bgRefresh && currentTab === 'dashboard') renderDashboard();
 
   // action=all は履歴を返さない（初回表示の高速化）。互換のため来ていればマージ。
   if (json.history && json.history.length > 0) mergeGasHistory(json.history);
@@ -3190,22 +3191,30 @@ function fetchFromSpreadsheet() {
     clearTimeout(timer);
     cleanup();
     if (json && json.status === 'ok') {
+      _bgRefresh = _bg;             // 自動更新中は再描画を抑止（applyData内の描画も含む）
       applyData(json);
       dataLoaded = true;
       saveDataCache(json);              // 次回起動で即表示するため保存
       setLastUpdated(Date.now(), false); // 「最終更新 HH:MM」
-      render();
-      if (currentTab === 'dashboard') renderDashboard();
-      if (currentTab === 'history' && !_bg) fetchHistory(); // 履歴は手動更新/タブ再表示の時だけ最新化（自動更新では触らない）
+      if (_bg) {
+        // 自動更新（バックグラウンド）：見ている画面は作り直さない。件数だけ静かに更新。
+        //   最新の一覧は、タブ切替・手動更新・操作後の更新で反映される。
+        try { renderStats(); } catch(_) {}
+      } else {
+        render();
+        if (currentTab === 'dashboard') renderDashboard();
+        if (currentTab === 'history') fetchHistory(); // 履歴は手動更新/タブ再表示の時だけ最新化
+        // アプリが使える状態になってから、重いシフト/スケジュール表を読む（ホーム表示用・GAS競合回避）。
+        // スタッフ→現場の順にずらして取得（同一GASのDropbox往復が重なるのを避ける）。自動更新では再取得しない＝画面が動かない。
+        setTimeout(function() {
+          if (currentTab === 'all' || currentTab === 'dashboard') {
+            fetchStaffShiftFile();
+            setTimeout(function(){ if (currentTab === 'all') fetchShiftFile(); }, 700);
+          }
+        }, 300);
+      }
+      _bgRefresh = false;
       showLoading(false);
-      // アプリが使える状態になってから、重いシフト/スケジュール表を読む（ホーム表示用・GAS競合回避）。
-      // スタッフ→現場の順にずらして取得（同一GASのDropbox往復が重なるのを避ける）。
-      setTimeout(function() {
-        if (currentTab === 'all' || currentTab === 'dashboard') {
-          fetchStaffShiftFile();
-          setTimeout(function(){ if (currentTab === 'all') fetchShiftFile(); }, 700);
-        }
-      }, 300);
     } else {
       onFail(); // status=error 等はリトライ扱い
     }
