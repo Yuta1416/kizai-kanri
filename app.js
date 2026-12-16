@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v169';
+const APP_VERSION = 'v170';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -209,6 +209,38 @@ function memoBlockHtml(project, dateKey) {
     <div class="proj-memo-head"><span><i class="ti ti-note" aria-hidden="true"></i> 積込メモ</span>
       <button class="act" style="font-size:11px" onclick="${onclick}"><i class="ti ti-pencil"></i> ${hasMemo ? '編集' : '追加'}</button>
     </div>${bodyHtml}
+  </div>`;
+}
+// 履歴タブ用：この案件の現場メモを探して閲覧専用で表示（編集不可）。
+//   履歴行には搬入日キーが無いため、案件名が一致するメモのうち機材の日付に最も近いものを採用。
+//   別日の同名案件のメモを誤って出さないよう、±3日より離れていれば表示しない。
+function historyMemoHtml(project, items) {
+  const prefix = (project || '') + '｜';
+  const cands = Object.keys(memos)
+    .filter(k => k.indexOf(prefix) === 0 && memos[k] && memos[k].memo)
+    .map(k => {
+      const dk = k.slice(prefix.length);
+      const y = parseInt(dk.slice(0,4),10), mo = parseInt(dk.slice(4,6),10), da = parseInt(dk.slice(6,8),10);
+      const d = (y && mo && da) ? new Date(y, mo-1, da) : null;
+      return { dk, d, mm: memos[k] };
+    });
+  if (!cands.length) return '';
+  const itemDs = (items || []).map(h => new Date(h.date)).filter(d => !isNaN(d.getTime()));
+  let best = cands[0];
+  if (itemDs.length) {
+    let bestDiff = Infinity;
+    cands.forEach(c => {
+      if (!c.d) return;
+      const diff = Math.min.apply(null, itemDs.map(id => Math.abs(id.getTime() - c.d.getTime())));
+      if (diff < bestDiff) { bestDiff = diff; best = c; }
+    });
+    if (bestDiff > 3 * 86400000) return '';  // 近い搬入日のメモが無い＝別日の同名案件のメモなので出さない
+  }
+  const mm = best.mm;
+  return `<div class="proj-memo has-memo" style="margin:6px 8px 2px">
+    <div class="proj-memo-head"><span><i class="ti ti-note" aria-hidden="true"></i> 現場メモ</span></div>
+    <div class="proj-memo-text">${escHtml(mm.memo).replace(/\n/g,'<br>')}</div>
+    ${(mm.by || mm.at) ? `<div class="proj-memo-by">${mm.by ? '✍ '+escHtml(mm.by) : ''}${mm.at ? '　'+escHtml(mm.at) : ''}</div>` : ''}
   </div>`;
 }
 // 積込チェックの「自分の名前」（端末ごとにlocalStorageで保持）
@@ -1093,7 +1125,7 @@ function _renderHistoryInner(container) {
               <button class="btn" style="padding:3px 8px;font-size:11px" onclick="event.stopPropagation();triggerReingest('${project.replace(/'/g,"\\'")}')" title="修正版の荷だし表を投げ直してこの案件を上書き更新"><i class="ti ti-refresh"></i> 投げ直し</button>
             </div>
           </div>
-          <div class="proj-group-body" style="display:none">${itemRows}</div>
+          <div class="proj-group-body" style="display:none">${historyMemoHtml(project, g.items)}${itemRows}</div>
         </div>`;
     }).join('');
 
