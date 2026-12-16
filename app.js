@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v172';
+const APP_VERSION = 'v173';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -2670,7 +2670,9 @@ function saveEditProject() {
   console.log('[' + action + '] items:', items.length);
   if (btn) { btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader"></i> 反映中…'; }
   if (!epOpId) epOpId = newOpId();
+  let _epSettled = false;  // 応答が来たか（来たら30秒の裏同期はスキップ＝余計なリロードを増やさない）
   gasJsonp({ action, data: JSON.stringify(payload), opId: epOpId }, function(json) {
+    _epSettled = true;
     if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ti ti-check"></i> 保存'; }
     json = json || {};
     if (json.status === 'ok') {
@@ -2702,9 +2704,9 @@ function saveEditProject() {
       alert('保存できませんでした：' + (json.message || '通信エラー') + '\nもう一度お試しください。');
     }
   }, 1, 90000);   // 案件編集は再生成に時間がかかるため待ち時間を長めに（既定20秒→90秒）
-  // 反映結果を取り込むため段階的に自動リロード（機材が多い案件は時間がかかるため2回）
-  setTimeout(() => { try { reloadData(); } catch(_){} }, 30000);
-  setTimeout(() => { try { reloadData(); } catch(_){} }, 60000);
+  // 遅い編集（応答前にデータ反映は完了済み）向け：30秒時点でまだ応答が無ければ、裏で静かにデータだけ同期。
+  //   画面は作り直さない（＝余計なリロードを増やさない）。最終的な表示更新は上の応答コールバックの reloadData が1回だけ行う。
+  setTimeout(() => { if (!_epSettled) { try { fetchFromSpreadsheet(0, true); } catch(_){} } }, 30000);
 }
 
 // エラーフォルダ一覧を取得して表示
