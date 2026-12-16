@@ -355,7 +355,6 @@
     <h3><i class="ti ti-arrow-down-left"></i> 返却処理</h3>
     <div class="fr"><label>機材</label><input id="ret-item" readonly></div>
     <div class="fr"><label>返却数</label><span class="stepper"><button type="button" class="step-btn" onclick="qtyStep(this,-1)" aria-label="減らす">−</button><input type="number" id="ret-qty" class="step-input" min="1" value="1" oninput="syncStepper(this)"><button type="button" class="step-btn" onclick="qtyStep(this,1)" aria-label="増やす">+</button></span></div>
-    <div class="fr"><label>備考</label><input id="ret-note" placeholder="任意"></div>
     <div class="modal-actions">
       <button class="btn" onclick="closeModal('modal-return')">キャンセル</button>
       <button class="btn btn-primary" onclick="doReturn()">返却確定</button>
